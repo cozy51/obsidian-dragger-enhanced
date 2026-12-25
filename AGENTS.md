@@ -1,13 +1,13 @@
 # AI Agent Instructions
 
-This file is the single source of truth for AI coding assistants working on **obsidian-dragger**.
+This file is the single source of truth for AI coding assistants working on **obsidian-dragger-enhanced** (Dragger Enhanced), a fork of `Ariestar/obsidian-dragger`.
 
 Keep this file limited to durable, cross-session guidance. Current progress and temporary scratch do not belong here.
 
 ## Project
 
 - Purpose: Obsidian plugin host for markdown block drag-and-drop
-- Core engine: `md-dragger` (npm package; development and CI link to `../md-dragger`) — **all engine logic lives there**
+- Core engine: `md-dragger` (npm package pinned in `pnpm-lock.yaml`; a sibling `../md-dragger` checkout is linked when present) — **all engine logic lives there**
 - Stack: TypeScript, CodeMirror 6, Obsidian plugin API, esbuild
 - Package manager: pnpm
 
@@ -42,7 +42,7 @@ Reuse rules (the engine owns complexity — do not reimplement it):
 
 ## Communication
 
-- Use Simplified Chinese for user-facing explanations, questions, progress updates, and summaries.
+- Use Japanese for user-facing explanations, questions, progress updates, and summaries.
 - Keep code, identifiers, comments, logs, test names, and commit messages in English.
 
 ## Always Build After Changes
@@ -58,8 +58,11 @@ Build order:
 
 Notes:
 
-- A `postinstall` script (`scripts/link-md.mjs`) links `node_modules/md-dragger` to the sibling checkout (`../md-dragger`) when present. Local development and CI use this same layout; build the core before building the plugin.
-- CI checks out and builds `md-dragger/main`. For cross-repo development, add a single `<!-- md-dragger-ref: branch-or-tag-or-SHA -->` comment to the plugin PR description (for an engine PR, use `refs/pull/<number>/head`). Editing the description reruns CI; pushes to the plugin main branch always use the engine main branch. Invalid declarations or nonexistent refs fail validation/checkout; CI does not substitute a registry version.
+- A `postinstall` script (`scripts/link-md.mjs`) links `node_modules/md-dragger` to the sibling checkout (`../md-dragger`) when present. Build the core before building the plugin.
+- CI and releases use the npm version of `md-dragger` pinned in `pnpm-lock.yaml`; the upstream engine repository is not checked out.
+- Every CSS class, variable and data attribute this plugin owns starts with `dge-`; `md-dragger-*` and `--d-source-level` belong to the engine.
+- Handle placement is measured in `handle-geometry.ts` and decided in the pure `handle-layout.ts`. Do not add theme-specific offsets.
+- User-facing changes get a `CHANGELOG.md` entry; the release workflow publishes that section as the release notes.
 - Release builds use only the npm version pinned in `pnpm-lock.yaml`. Before tagging a plugin release, run `pnpm update md-dragger` against the required published engine version and commit the dependency/lockfile changes. The release workflow installs with `--frozen-lockfile` and validates that published dependency before producing artifacts.
 - Plugin build copies artifacts the vault/plugin loader uses; skipping it leaves Obsidian on a stale build.
 - If only docs/AGENTS were edited and no runtime code changed, build is optional.

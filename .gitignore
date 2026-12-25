@@ -23,10 +23,11 @@ Thumbs.db
 # Test files
 *.md
 !README.md
-!README.zh-CN.md
+!CHANGELOG.md
 !AGENTS.md
 !docs/release_notes/*.md
 !docs/*.md
+!.github/**/*.md
 
 # Local env
 .env

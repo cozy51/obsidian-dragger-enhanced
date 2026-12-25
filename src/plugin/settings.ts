@@ -18,8 +18,9 @@ import {
 } from 'obsidian';
 import type DragNDropPlugin from './main';
 import type { BlockStyleDefinition } from './block-styles';
-import { t } from './i18n';
-import { NUMERIC_SETTING_RANGES } from './settings-types';
+import { t, type I18nStrings } from './i18n';
+import { HANDLE_BLOCK_KINDS, type HandleBlockKind } from '../shared/block-kinds';
+import { HANDLE_KIND_SETTINGS, NUMERIC_SETTING_RANGES, type DragNDropSettings } from './settings-types';
 import {
     BLOCK_MENU_ACTIONS,
     type BlockMenuActionId,
@@ -27,6 +28,19 @@ import {
     type BlockMenuListId,
     type BlockTypeConversionOption,
 } from './block-menu-items';
+
+const HANDLE_KIND_LABELS: Record<HandleBlockKind, keyof I18nStrings> = {
+    paragraph: 'kindParagraph',
+    heading: 'kindHeading',
+    bullet: 'kindBullet',
+    ordered: 'kindOrdered',
+    task: 'kindTask',
+    quote: 'kindQuote',
+    code: 'kindCode',
+    table: 'kindTable',
+    callout: 'kindCallout',
+    other: 'kindOther',
+};
 
 type SettingDefinitionWithIcon = SettingDefinition & {
     icon?: string;
@@ -83,7 +97,7 @@ class IconSuggestModal extends FuzzySuggestModal<string> {
     }
 
     renderSuggestion(match: FuzzyMatch<string>, el: HTMLElement): void {
-        el.addClass('d-handle-icon-suggestion');
+        el.addClass('dge-handle-icon-suggestion');
         setIcon(el.createSpan(), match.item);
         super.renderSuggestion(match, el.createSpan());
     }
@@ -431,6 +445,12 @@ export class DragNDropSettingTab extends PluginSettingTab {
                         control: { type: 'toggle', key: 'enableHandleCapsule' },
                     },
                     {
+                        name: i.showBlockTypeIcon,
+                        desc: i.showBlockTypeIconDesc,
+                        visible: () => this.plugin.settings.enableHandleCapsule,
+                        control: { type: 'toggle', key: 'showBlockTypeIcon' },
+                    },
+                    {
                         name: i.customHandleIcon,
                         desc: this.plugin.settings.customHandleIcon,
                         visible: () => this.plugin.settings.handleIcon === 'custom',
@@ -460,13 +480,25 @@ export class DragNDropSettingTab extends PluginSettingTab {
                         control: { type: 'color', key: 'handleColor' },
                     },
                     numeric('handleSize', NUMERIC_SETTING_RANGES.handleSize, i.handleSize, i.handleSizeDesc),
+                    numeric(
+                        'handleOpacity',
+                        NUMERIC_SETTING_RANGES.handleOpacity,
+                        i.handleOpacity,
+                        i.handleOpacityDesc,
+                    ),
+                    numeric(
+                        'handleHoverOpacity',
+                        NUMERIC_SETTING_RANGES.handleHoverOpacity,
+                        i.handleHoverOpacity,
+                        i.handleHoverOpacityDesc,
+                    ),
                     {
                         name: i.handleVisibility,
                         desc: i.handleVisibilityDesc,
                         control: {
                             type: 'dropdown',
                             key: 'handleVisibility',
-                            options: { hover: i.optionHover, always: i.optionAlways, hidden: i.optionHidden },
+                            options: { always: i.optionAlways, hover: i.optionHover, hidden: i.optionHidden },
                         },
                     },
                     {
@@ -477,6 +509,11 @@ export class DragNDropSettingTab extends PluginSettingTab {
                             key: 'handleGutterPosition',
                             options: { left: i.optionLeft, right: i.optionRight },
                         },
+                    },
+                    {
+                        name: i.autoAdjustHandlePosition,
+                        desc: i.autoAdjustHandlePositionDesc,
+                        control: { type: 'toggle', key: 'autoAdjustHandlePosition' },
                     },
                     numeric(
                         'handleHorizontalOffsetPx',
@@ -517,6 +554,27 @@ export class DragNDropSettingTab extends PluginSettingTab {
                         visible: () => this.plugin.settings.indicatorColorMode === 'custom',
                         control: { type: 'color', key: 'indicatorColor' },
                     },
+                ],
+            },
+            {
+                type: 'page',
+                name: i.headingHandleTargets,
+                items: [
+                    {
+                        name: i.listOnlyMode,
+                        desc: i.listOnlyModeDesc,
+                        control: { type: 'toggle', key: 'listOnlyMode' },
+                    },
+                    ...HANDLE_BLOCK_KINDS.map(
+                        (kind): SettingDefinition => ({
+                            name: i[HANDLE_KIND_LABELS[kind]],
+                            control: {
+                                type: 'toggle',
+                                key: HANDLE_KIND_SETTINGS[kind],
+                                disabled: () => this.plugin.settings.listOnlyMode,
+                            },
+                        }),
+                    ),
                 ],
             },
             {
@@ -582,6 +640,15 @@ export class DragNDropSettingTab extends PluginSettingTab {
                     menuList('actions', actionRows, i.headingBlockActions),
                 ],
             },
+            {
+                name: i.displayLanguage,
+                desc: i.displayLanguageDesc,
+                control: {
+                    type: 'dropdown',
+                    key: 'displayLanguage',
+                    options: { ja: '日本語', en: 'English', auto: i.optionLanguageAuto },
+                },
+            },
         ];
     }
 
@@ -599,6 +666,11 @@ export class DragNDropSettingTab extends PluginSettingTab {
     }
 
     async setControlValue(key: string, value: unknown): Promise<void> {
+        if (key === 'displayLanguage') {
+            await this.plugin.changeDisplayLanguage(value as DragNDropSettings['displayLanguage']);
+            this.update();
+            return;
+        }
         (this.plugin.settings as unknown as Record<string, unknown>)[key] = value;
         await this.plugin.saveSettings();
     }

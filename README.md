@@ -1,132 +1,175 @@
-[![English](https://img.shields.io/badge/lang-English-blue)](README.md) [![中文](https://img.shields.io/badge/lang-中文-red)](README.zh-CN.md)
+# Dragger Enhanced
 
-# Dragger
+段落・見出し・箇条書きなどのブロックを、マウスでつかんで並べ替えられるObsidianプラグインです。
 
-**Drag and drop any block to rearrange content in Obsidian — just like Notion.**
+[Ariestar/obsidian-dragger](https://github.com/Ariestar/obsidian-dragger)（Dragger）をフォークし、日本語化、ハンドルの表示安定性の改善、リストの並べ替えメニューを加えました。
 
-[![Obsidian](https://img.shields.io/badge/Obsidian-%3E%3D1.13.0-7c3aed?logo=obsidian&logoColor=white)](https://community.obsidian.md/plugins/dragger) [![Obsidian Community Plugin](https://img.shields.io/badge/Obsidian-Community%20Plugin-7c3aed?logo=obsidian&logoColor=white)](https://community.obsidian.md/plugins/dragger) [![npm](https://img.shields.io/npm/v/md-dragger?logo=npm&label=npm)](https://www.npmjs.com/package/md-dragger) ![License](https://img.shields.io/github/license/Ariestar/obsidian-dragger) ![Release](https://img.shields.io/github/v/release/Ariestar/obsidian-dragger) ![Downloads](https://img.shields.io/github/downloads/Ariestar/obsidian-dragger/total?color=blue) ![Stars](https://img.shields.io/github/stars/Ariestar/obsidian-dragger?style=social) ![CI](https://img.shields.io/github/actions/workflow/status/Ariestar/obsidian-dragger/ci.yml?branch=main&label=CI) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript&logoColor=white) ![Issues](https://img.shields.io/github/issues/Ariestar/obsidian-dragger) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Ariestar/obsidian-dragger)
+*An Obsidian plugin for dragging blocks to rearrange notes: a fork of Dragger with handles that stay visible at every line width, list sorting, and a Japanese/English interface.*
 
-![gif](https://github.com/user-attachments/assets/bfb3ac7d-7dfe-4c24-a428-5d08b49d0654)
+![「読みやすい行の長さ」をオフにした状態でもハンドルが表示される](assets/handles-wide.png)
 
-## Features
+> [!WARNING]
+> **元の「Dragger」と同時に有効にしないでください。** 同じ操作を二重に処理するため、ハンドルの重複や誤動作の原因になります。同時に有効にした場合の動作は保証しません。
 
-- 🧱 **Block-level drag & drop** — paragraphs, headings, lists, tasks, blockquotes, callouts, tables, code blocks, math blocks
-- 📐 **Nested drag** — horizontal position controls indent level; vertical position controls insertion row
-- 🔗 **Multi-line selection drag** — click or long-press to select a range, then drag as a group; native checkboxes mark selected blocks on desktop
-- 🎨 **Customizable handles** — 4 icon styles (dot / grip-dots / grip-lines / square), adjustable size, color, and horizontal offset
-- 📍 **Visual drop indicator** — glowing line shows exactly where the block will land
-- 📱 **Mobile support** — long-press drag mode, bottom toolbar block type conversion, edge auto-scroll during drag
-- ⌨️ **Keyboard shortcuts** — press Escape to exit multi-select mode on desktop
-- 🗑️ **Block type menu with delete** — convert block types or delete the current block from the context menu
+## 主な機能
 
-## Installation
+- **ブロックのドラッグ移動**：段落、見出し、箇条書き、チェックボックス、引用、コールアウト、表、コードブロック、数式など
+- **どの表示幅でも見えるハンドル**：「読みやすい行の長さ」や行番号のオン／オフ、分割画面に合わせて位置を自動調整
+- **リストの並べ替え**：ハンドルの右クリックから、上下への移動、先頭・末尾への移動、昇順・降順・逆順
+- **表示するブロックの選択**：種類ごとのオン／オフと、リストだけに表示する「箇条書き専用モード」
+- **見た目の調整**：表示方法、位置、サイズ、不透明度、色、形、ブロック種別アイコン
+- **ブロックの種類の変更、リンクのコピー、コピー、切り取り、削除**
+- **複数ブロックの選択と一括移動**、別のノートへの移動
+- **モバイル向けのドラッグモード**
+- **日本語表示**（英語、Obsidianの言語設定への連動も選択可）
 
-### Community Plugins
+## インストール方法
 
-Open **Settings → Community plugins → Browse**, search **Dragger**, and install.
+Obsidian 1.13.0以降が必要です。
 
-### Manual
+### 手動
 
-Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/Ariestar/obsidian-dragger/releases), then copy them into:
+1. [リリースページ](https://github.com/cozy51/obsidian-dragger-enhanced/releases)から `main.js`、`manifest.json`、`styles.css` をダウンロードします。
+2. 保管庫の次のフォルダに3つのファイルを入れます（フォルダがなければ作成します）。
 
-```
-<your-vault>/.obsidian/plugins/dragger/
-```
+   ```text
+   <保管庫>/.obsidian/plugins/obsidian-dragger-enhanced/
+   ```
 
-Restart Obsidian and enable the plugin.
+3. Obsidianを再起動し、**設定 → コミュニティプラグイン**で「Dragger Enhanced」を有効にします。元のDraggerを使っている場合は、先に無効にしてください。
 
-## Headless core package
+### BRAT
 
-Dragger also publishes a platform-agnostic npm core. It does not import Obsidian, CodeMirror, DOM events, or editor dispatch APIs.
+[BRAT](https://github.com/TfTHacker/obsidian42-brat)に `cozy51/obsidian-dragger-enhanced` を登録しても導入できます（この方法での導入は未検証です）。
+
+## 操作方法
+
+| したいこと | 操作 |
+|---|---|
+| ブロックを移動 | ハンドルをドラッグし、線が表示された位置で離す |
+| 階層を変えて移動 | ドラッグ中にマウスを左右に動かす |
+| 複数のブロックを選択 | ハンドルを長押ししてからドラッグする。Escで解除 |
+| メニューを開く | ハンドルをクリック、または右クリックする |
+| リストを並べ替える | リスト項目のハンドルを右クリックし、並べ替え方を選ぶ |
+
+![リスト項目のハンドルのメニュー](assets/handle-menu.png)
+
+### リストの並べ替え
+
+- 対象は、同じ階層で連続している項目（グループ）です。空行、別の段落、番号付きと番号なしの切り替わりがグループの区切りになります。
+- 子項目は親項目と一緒に動きます。インデント、リンク、チェックの状態は変わりません。
+- 番号付きリストでは、番号を元の並びのまま残し、内容だけを入れ替えます。
+- 「元に戻す」1回で、並べ替え前に戻ります。
+- 数字は大きさ順に並びます（「項目2」は「項目10」より前）。
+- **漢字は読みがな順になりません。** 漢字から読みを判別できないためです。かな、カナ、英数字は一般的な順に並びます。
+
+## 設定方法
+
+**設定 → Dragger Enhanced**で変更します。変更はすぐに反映されます。
+
+### 外観
+
+| 設定 | 内容 | 初期値 |
+|---|---|---|
+| 表示方法 | 常に表示／マウスを重ねたとき／非表示 | 常に表示 |
+| 表示位置を自動調整 | 余白が足りないとき、ハンドルの分だけ本文を内側に寄せる | オン |
+| 横方向の位置 | −80～80px | 0px |
+| ハンドルのサイズ | 10～40px | 20px |
+| 通常時の不透明度 | 0～100%（0%で見えなくなる） | 40% |
+| マウスを重ねたときの不透明度 | 0～100% | 100% |
+| ハンドルの色 | テーマに合わせる／指定した色 | テーマに合わせる |
+| ブロック種別アイコン | 見出し、箇条書きなどの種類を表示 | オン |
+
+このほか、ハンドルの形、枠の有無、左右の位置、移動先の線の色、選択中のブロックの見た目を変更できます。
+
+### ハンドルを表示するブロック
+
+段落、見出し、箇条書き、番号付きリスト、チェックボックス、引用、コードブロック、表、コールアウト、その他（数式・コメント・水平線）を個別に切り替えられます。「箇条書き専用モード」をオンにすると、個別の設定にかかわらず、箇条書き・番号付きリスト・チェックボックスだけに表示します。
+
+### その他
+
+- **動作**：複数選択、長押し時間、自動スクロール、モバイルの操作
+- **ハンドルのメニュー**：項目の表示と並び順、独自のブロックスタイル
+- **表示言語**：日本語（初期値）／English／Obsidianの言語設定に合わせる
+
+## 元のDraggerとの違い
+
+Dragger 2.3.1を基にしています。元の機能はすべて引き継いでいます。
+
+| 項目 | Dragger 2.3.1 | Dragger Enhanced |
+|---|---|---|
+| 余白が狭いとき | ハンドルが画面の端で切れる | 必要な幅を測って確保する |
+| 行番号を表示したとき | 番号に重なる | 番号と重ならない位置に置く |
+| 右側表示 | Obsidian 1.16では端で切れる | 本文の右側に表示する |
+| 「非表示」の設定 | 表示が残ることがある | 確実に非表示にする |
+| リストの並べ替えメニュー | なし | あり |
+| ハンドルの右クリック | エディタのメニュー | ハンドルのメニュー（クリック時と同じ） |
+| ブロックごとの表示切替 | なし | あり |
+| 日本語 | なし | あり（初期値） |
+
+**初期値と操作の変更理由**
+
+- **表示方法を「マウスを重ねたとき」から「常に表示」に変更**：ハンドルの場所がすぐ分かるようにするためです。本文の邪魔にならないよう、普段は不透明度40%で表示します。
+- **右クリックでハンドルのメニューを開く**：並べ替えを右クリックから選べるようにするためです。クリックで開く操作も残しています。
+- **「表示位置を自動調整」がオンのとき、余白が狭い画面では本文が少し右に寄ります**：ハンドルの表示場所を確保するためです。オフにすると元のDraggerと同じ配置になります。
+
+元のDraggerの設定は自動では引き継がれません。
+
+## 互換性
+
+### 動作を確認した環境
+
+Linux版Obsidian 1.16.2の実機で、自動操作により確認しました。
+
+- テーマ：標準（ライト／ダーク）、Minimal（ライト）
+- 「読みやすい行の長さ」、行番号、ライブプレビュー／ソースモードの全組み合わせ（幅420～1500px）
+- 左右・上下の分割、別ウィンドウ、Canvasのカード、ライブプレビューの表
+- 次のプラグインを同時に有効にした状態での、ハンドルの配置と右クリックメニュー
+  - Folder Limit Enhanced 1.4.1
+  - ClickEdit Enhanced 1.4.0
+  - Highlight Same Matches Enhanced 1.0.0
+  - Power Tables Enhanced 1.0.0
+  - Hover Editor Enhanced 1.0.0、Hover Editor 0.11.31（ポップアップ内のエディタも確認）
+
+### 確認できていない環境
+
+- Windows、macOS、モバイル（Android／iOS）、タッチ操作
+- Copy Box、Excalidraw Enhanced
+- 右から左に書く言語
+
+確認手順は[手動テストチェックリスト](docs/MANUAL_TEST_CHECKLIST.md)にまとめています。
+
+## 既知の問題
+
+- 漢字を含むリストは、読みがな順には並びません（[リストの並べ替え](#リストの並べ替え)を参照）。
+- モバイルとCanvasのカードでは、「表示位置を自動調整」は働かず、元のDraggerと同じ配置になります。
+- モバイルでは、深い見出しのハンドルの位置がずれるという報告が元のDraggerにあります。このフォークでは未確認・未対応です。
+
+不具合は[Issues](https://github.com/cozy51/obsidian-dragger-enhanced/issues)でお知らせください。
+
+## 開発
 
 ```bash
-npm install md-dragger
+pnpm install
+pnpm run build   # dist/ に main.js・manifest.json・styles.css を出力
+pnpm test
 ```
 
-Stable entry points:
+### リリース手順
 
-```ts
-import { DraggerRuntime } from 'md-dragger/drag';
-```
+1. `package.json`、`manifest.json`、`versions.json` のバージョンをそろえ、`CHANGELOG.md` に項目を追加します。
+2. `main` にマージした後、`v1.0.0` の形式でタグを付けてpushします。
+3. GitHub Actionsがバージョンの一致、テスト、ビルドを確認し、3つのファイルを添付したリリースを作成します。
 
-For another editor platform, provide only input, document access, line locating, and preview rendering:
+Obsidian公式のコミュニティプラグインに登録する場合は、`v` のない `1.0.0` 形式のタグが必要です。どちらの形式でもリリースできます。
 
-```ts
-new DraggerRuntime({
-  input,
-  document: { getDoc, applyChanges },
-  locate: { sourceLineFromInput, targetLineFromPoint },
-  preview,
-});
-```
+## ライセンス
 
-## Usage
+[MIT License](LICENSE)
 
-1. **Hover** on the left edge of any block to reveal the drag handle
-2. **Drag** the handle to the target position — a glowing indicator shows where the block will be inserted
-3. **Release** to drop the block into place
+## クレジット
 
-**Nested lists & blockquotes:** move the cursor horizontally while dragging to control indent level.
+- フォーク元：[Dragger](https://github.com/Ariestar/obsidian-dragger)（Copyright © 2026 Ariestar）
+- ドラッグ処理のエンジン：[md-dragger](https://github.com/Ariestar/md-dragger)（Ariestar）
 
-**Multi-line selection:** long-press (touch) or click multiple handles to select a range, then drag the entire selection. Press **Escape** to exit multi-select.
-
-**Mobile text long-press drag:** when enabled, long-press a text line or rendered block content to drag a single block directly without reaching for the left handle.
-
-**Block type conversion:** right-click a handle (desktop) or use the bottom toolbar (mobile) to convert block types or delete the current block.
-
-> 💡 **Tip:** Enable line numbers in Obsidian settings for a better experience — the handle appears right at the line-number gutter.
-
-## Settings
-
-| Setting | Description | Default |
-|---------|-------------|---------|
-| **Handle color** | Follow theme accent or pick a custom color | Theme |
-| **Handle visibility** | Hover / Always visible / Hidden | Hover |
-| **Handle icon** | ● Dot / ⠿ Grip-dots / ☰ Grip-lines / ■ Square | Grip-dots |
-| **Handle size** | 12 – 28 px | 20 px |
-| **Handle horizontal offset** | Shift handle left (−80) or right (+80) px | 0 px |
-| **Indicator color** | Follow theme accent or pick a custom color | Theme |
-| **Multi-line selection** | Enable range-select-then-drag workflow | On |
-| **Mobile text long-press drag** | On mobile, long-press a text line or rendered block content to drag a single block directly | On |
-| **Drag source visual style** | Shared style set used by drag-source and list-drop highlights (Outline only / Subtle highlight / Filled highlight) | Subtle highlight |
-| **Drag source highlight** | Toggle highlight for the block being dragged | On |
-| **List drop highlight** | Toggle highlight for list drop target area | On |
-
-## Compatibility
-
-- Obsidian **≥ 1.0.0**
-- Desktop (Windows, macOS, Linux) + Mobile (Android tested)
-
-## Roadmap
-
-- Multi-column layout — drag blocks into side-by-side columns
-- More style customization — handle icons, colors, themes
-- Interaction refinements — better visual feedback, smoother gestures
-- Cross-document drag — move blocks between different notes
-
-## Development
-
-```bash
-npm install
-npm run dev       # watch mode with hot reload
-npm run build     # production build
-npm run test      # run Vitest suite (229 tests)
-npm run typecheck # TypeScript type checking
-npm run lint -- --max-warnings=0
-```
-
-## License
-
-[MIT](LICENSE)
-
-## Contributing
-
-PRs and issues are welcome!
-
-If this plugin helps you, a ⭐ on GitHub would mean a lot.
-
-## Community
-
-| QQ Group | WeChat Donate |
-|:--------:|:-------------:|
-| ![QQ Group](assets/qq-group.jpg) | ![WeChat](assets/wechat_donate.png) |
+元のプラグインを開発・公開しているAriestarさんと、貢献者の皆さんに感謝します。

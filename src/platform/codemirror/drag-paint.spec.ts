@@ -134,8 +134,8 @@ describe('platform/codemirror nested table-cell editor', () => {
         // block) — without the enabled guard it would paint a handle.
         expect(view.dom.querySelector('.md-dragger-handle')).toBeNull();
         // The gutter rail itself is suppressed by the host stylesheet via the
-        // .d-root-editor scope — the extension must be fully applied here.
-        expect(view.dom.classList.contains('d-root-editor')).toBe(true);
+        // .dge-root-editor scope — the extension must be fully applied here.
+        expect(view.dom.classList.contains('dge-root-editor')).toBe(true);
 
         const content = view.dom.querySelector<HTMLElement>('.cm-content');
         expect(content).not.toBeNull();
@@ -319,7 +319,7 @@ describe('platform/codemirror drag paint', () => {
         expect(row?.classList.contains('is-invalid')).toBe(true);
         // The x-offset CSS variables are refilled on every drag_over, not
         // only on geometry changes.
-        expect(view.dom.style.getPropertyValue('--d-seam-left')).not.toBe('');
+        expect(view.dom.style.getPropertyValue('--dge-seam-left')).not.toBe('');
         view.destroy();
     });
 
@@ -405,13 +405,13 @@ describe('platform/codemirror drag paint', () => {
         const handles = view.dom.querySelectorAll<HTMLElement>('.md-dragger-handle');
         expect(handles.length).toBe(2);
 
-        const badge0 = handles[0].querySelector('.d-handle-badge');
+        const badge0 = handles[0].querySelector('.dge-handle-badge');
         expect(badge0?.getAttribute('data-icon')).toBe('heading-2');
-        expect(handles[0].querySelector('.d-handle-core')).not.toBeNull();
+        expect(handles[0].querySelector('.dge-handle-core')).not.toBeNull();
 
-        const badge1 = handles[1].querySelector('.d-handle-badge');
+        const badge1 = handles[1].querySelector('.dge-handle-badge');
         expect(badge1?.getAttribute('data-icon')).toBe('pilcrow');
-        expect(handles[1].querySelector('.d-handle-core')).not.toBeNull();
+        expect(handles[1].querySelector('.dge-handle-core')).not.toBeNull();
 
         view.destroy();
     });
@@ -422,7 +422,7 @@ describe('platform/codemirror drag paint', () => {
         await nextFrame();
 
         // 0.5625em × 4 at the 16px test font.
-        expect(view.dom.style.getPropertyValue('--d-list-indent-step')).toBe('36px');
+        expect(view.dom.style.getPropertyValue('--dge-list-indent-step')).toBe('36px');
         view.destroy();
     });
 
@@ -442,7 +442,7 @@ describe('platform/codemirror drag paint', () => {
         // The step is still published, from the measure phase of the next frame.
         view.contentDOM.style.setProperty('--indent-size', '2');
         await nextFrame();
-        expect(view.dom.style.getPropertyValue('--d-list-indent-step')).toBe('18px');
+        expect(view.dom.style.getPropertyValue('--dge-list-indent-step')).toBe('18px');
         view.destroy();
     });
 });

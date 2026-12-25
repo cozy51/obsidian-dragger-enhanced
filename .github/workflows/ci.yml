@@ -4,9 +4,7 @@ on:
   push:
     branches:
       - main
-      - master
   pull_request:
-    types: [opened, synchronize, reopened, edited]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,41 +16,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: obsidian-dragger
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          path: obsidian-dragger
-          persist-credentials: false
-
-      - name: Resolve md-dragger ref
-        id: engine-ref
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync, appendFileSync } from 'node:fs';
-          import { execFileSync } from 'node:child_process';
-          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
-          const body = event.pull_request?.body ?? '';
-          const refs = [...body.matchAll(/<!--\s*md-dragger-ref:\s*(.*?)\s*-->/g)];
-          const markerCount = [...body.matchAll(/md-dragger-ref:/g)].length;
-          if (refs.length > 1 || markerCount !== refs.length) {
-            throw new Error('Expected one valid md-dragger-ref comment');
-          }
-          const ref = refs.length === 1 ? refs[0][1].trim() : 'main';
-          execFileSync('git', ['check-ref-format', '--branch', ref]);
-          appendFileSync(process.env.GITHUB_OUTPUT, `ref=${ref}\n`);
-          console.log(`md-dragger ref: ${ref}`);
-          NODE
-
-      - name: Checkout md-dragger
-        uses: actions/checkout@v7
-        with:
-          repository: Ariestar/md-dragger
-          ref: ${{ steps.engine-ref.outputs.ref }}
-          path: md-dragger
           persist-credentials: false
 
       - name: Setup pnpm
@@ -65,18 +32,13 @@ jobs:
         with:
           node-version: 24.13.0
           cache: pnpm
-          cache-dependency-path: |
-            obsidian-dragger/pnpm-lock.yaml
-            md-dragger/pnpm-lock.yaml
 
-      - name: Build md-dragger
-        working-directory: md-dragger
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm run build
-
+      # The engine (md-dragger) comes from npm at the version pinned in pnpm-lock.yaml, exactly as in a release.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --registry=https://registry.npmjs.org
+
+      - name: Verify version sync
+        run: pnpm run check:versions
 
       - name: Type check
         run: pnpm run typecheck

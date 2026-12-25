@@ -7,6 +7,7 @@ import { registerMobileToolbarCommands } from './mobile-toolbar-commands';
 import { DEFAULT_SETTINGS } from './settings-types';
 
 vi.mock('obsidian', () => ({
+    getLanguage: () => 'en',
     Platform: { isMobile: true },
     setIcon: (el: HTMLElement, iconId: string) => el.setAttribute('data-icon', iconId),
 }));

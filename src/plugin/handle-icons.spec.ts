@@ -50,7 +50,7 @@ vi.mock('obsidian', () => ({
 const desktop = { isMobile: false, mobileDragModeEnabled: false };
 afterEach(() => {
     document.body.replaceChildren();
-    document.body.removeAttribute('data-d-handle-icon');
+    document.body.removeAttribute('data-dge-handle-icon');
     document.body.style.cssText = '';
     vi.clearAllMocks();
     vi.restoreAllMocks();
@@ -111,16 +111,16 @@ describe('handle icons', () => {
         );
         presenter.update(presentation);
         expect(getIcon).toHaveBeenCalledWith('star');
-        const mask = presentation.cssProps['--d-custom-handle-icon'];
+        const mask = presentation.cssProps['--dge-custom-handle-icon'];
         const svg = decodeURIComponent(mask.slice('url("data:image/svg+xml,'.length, -2));
         expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
         expect(svg).toContain('data-icon="star"');
         for (const doc of docs) {
-            expect(doc.body.style.getPropertyValue('--d-custom-handle-icon')).toBe(mask);
-            expect(doc.body.getAttribute('data-d-handle-icon')).toBe('custom');
+            expect(doc.body.style.getPropertyValue('--dge-custom-handle-icon')).toBe(mask);
+            expect(doc.body.getAttribute('data-dge-handle-icon')).toBe('custom');
         }
         presenter.update(settingsPresentation(DEFAULT_SETTINGS, desktop));
-        for (const doc of docs) expect(doc.body.style.getPropertyValue('--d-custom-handle-icon')).toBe('');
+        for (const doc of docs) expect(doc.body.style.getPropertyValue('--dge-custom-handle-icon')).toBe('');
         presenter.clear();
     });
 
@@ -133,22 +133,22 @@ describe('handle icons', () => {
     it('keeps the selection checkbox unmasked for a custom icon', () => {
         const style = document.body.appendChild(document.createElement('style'));
         style.textContent = fs.readFileSync('styles.css', 'utf8');
-        document.body.setAttribute('data-d-handle-icon', 'custom');
+        document.body.setAttribute('data-dge-handle-icon', 'custom');
         const handle = document.body.appendChild(document.createElement('div'));
         handle.className = 'md-dragger-handle is-selected';
         const core = handle.appendChild(document.createElement('span'));
-        core.className = 'd-handle-core';
+        core.className = 'dge-handle-core';
         expect(window.getComputedStyle(core).getPropertyValue('mask')).toBe('none');
     });
 
     it('does not render checkbox styles when dragging', () => {
         const style = document.body.appendChild(document.createElement('style'));
         style.textContent = fs.readFileSync('styles.css', 'utf8');
-        document.body.classList.add('d-dragging');
+        document.body.classList.add('dge-dragging');
         const handle = document.body.appendChild(document.createElement('div'));
         handle.className = 'md-dragger-handle is-selected';
         const core = handle.appendChild(document.createElement('span'));
-        core.className = 'd-handle-core';
+        core.className = 'dge-handle-core';
         // jsdom 31 resolves the var() fallback; dragging must keep the 10px core instead of the 14px checkbox.
         expect(window.getComputedStyle(core).getPropertyValue('width')).toBe('10px');
     });
