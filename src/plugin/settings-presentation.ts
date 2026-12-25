@@ -1,7 +1,8 @@
 import { getIcon } from 'obsidian';
 import { GRIP_DOTS_CORE_SIZE_RATIO, HANDLE_CORE_SIZE_RATIO } from '../shared/constants';
 import { DRAG_SOURCE_HIGHLIGHT_ATTR, DRAG_SOURCE_STYLE_ATTR, HANDLE_ICON_ATTR } from '../shared/dom-selectors';
-import type { DragNDropSettings } from './settings-types';
+import { HANDLE_BLOCK_KINDS, LIST_BLOCK_KINDS } from '../shared/block-kinds';
+import { HANDLE_KIND_SETTINGS, type DragNDropSettings } from './settings-types';
 
 /** The body classes, attributes, and CSS variables through which styles.css renders the settings. */
 export type SettingsPresentation = {
@@ -34,11 +35,18 @@ export function settingsPresentation(
     }
     return {
         classes: {
-            'd-handles-always': visibility === 'always',
-            'd-handles-hidden': visibility === 'hidden',
-            'd-simple-handles': !settings.enableHandleCapsule,
-            'd-mobile-handles-hidden': state.isMobile && !settings.enableMobileTextLongPressDrag,
-            'd-mobile-drag-mode-enabled': state.mobileDragModeEnabled,
+            'dge-handles-always': visibility === 'always',
+            'dge-handles-hidden': visibility === 'hidden',
+            'dge-simple-handles': !settings.enableHandleCapsule,
+            'dge-hide-type-icon': !settings.showBlockTypeIcon,
+            ...Object.fromEntries(
+                HANDLE_BLOCK_KINDS.map((kind) => [
+                    `dge-hide-${kind}`,
+                    settings.listOnlyMode ? !LIST_BLOCK_KINDS.includes(kind) : !settings[HANDLE_KIND_SETTINGS[kind]],
+                ]),
+            ),
+            'dge-mobile-handles-hidden': state.isMobile && !settings.enableMobileTextLongPressDrag,
+            'dge-mobile-drag-mode-enabled': state.mobileDragModeEnabled,
         },
         attributes: {
             [DRAG_SOURCE_STYLE_ATTR]: settings.selectionVisualStyle,
@@ -46,17 +54,19 @@ export function settingsPresentation(
             [HANDLE_ICON_ATTR]: settings.handleIcon,
         },
         cssProps: {
-            '--d-handle-horizontal-offset-px': `${offset}px`,
-            '--d-handle-color': handleColor,
-            '--d-handle-color-hover': handleColor,
+            '--dge-handle-horizontal-offset-px': `${offset}px`,
+            '--dge-handle-color': handleColor,
+            '--dge-handle-color-hover': handleColor,
             // Theme mode: leave the variable unset so the drop indicator falls
             // back to the same accent-derived color as the source highlight
-            // edge (--d-drag-source-border) in the stylesheet.
-            '--d-drop-indicator-color': settings.indicatorColorMode === 'custom' ? settings.indicatorColor : '',
-            '--d-handle-size': `${size}px`,
-            '--d-handle-core-size': `${Math.round(size * HANDLE_CORE_SIZE_RATIO)}px`,
-            '--d-grip-dots-core-size': `${Math.round(size * GRIP_DOTS_CORE_SIZE_RATIO)}px`,
-            '--d-custom-handle-icon': customIcon,
+            // edge (--dge-drag-source-border) in the stylesheet.
+            '--dge-drop-indicator-color': settings.indicatorColorMode === 'custom' ? settings.indicatorColor : '',
+            '--dge-handle-size': `${size}px`,
+            '--dge-handle-opacity': `${settings.handleOpacity / 100}`,
+            '--dge-handle-hover-opacity': `${settings.handleHoverOpacity / 100}`,
+            '--dge-handle-core-size': `${Math.round(size * HANDLE_CORE_SIZE_RATIO)}px`,
+            '--dge-grip-dots-core-size': `${Math.round(size * GRIP_DOTS_CORE_SIZE_RATIO)}px`,
+            '--dge-custom-handle-icon': customIcon,
         },
     };
 }

@@ -1,16 +1,16 @@
-/* Dragger 插件样式 — adapter handle (md-dragger-*) + host paint (d-*) */
+/* Dragger Enhanced — adapter handle (md-dragger-*) + host paint (dge-*) */
 
 .md-dragger-handle {
     position: relative;
     width: max-content;
-    height: var(--d-handle-size, 20px);
+    height: var(--dge-handle-size, 20px);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: grab;
     opacity: 0;
     transition: none;
-    color: var(--d-handle-color, var(--interactive-accent));
+    color: var(--dge-handle-color, var(--interactive-accent));
     border-radius: var(--radius-s, 4px);
     z-index: 3;
     border: 0;
@@ -18,12 +18,12 @@
     padding: 0;
 }
 
-.d-handle-capsule {
+.dge-handle-capsule {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    height: max(var(--d-handle-size, 20px), 22px);
+    height: max(var(--dge-handle-size, 20px), 22px);
     box-sizing: border-box;
     padding: 0 5px;
     border-radius: var(--radius-s, 4px);
@@ -34,16 +34,16 @@
     margin-inline-end: 6px;
 }
 
-.md-dragger-handle:hover .d-handle-capsule {
+.md-dragger-handle:hover .dge-handle-capsule {
     border-color: var(--interactive-accent);
 }
 
-body:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-capsule {
+body:not(.dge-dragging) .md-dragger-handle.is-selected .dge-handle-capsule {
     border-color: var(--interactive-accent);
     background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
 }
 
-.d-handle-badge {
+.dge-handle-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -53,36 +53,37 @@ body:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-capsule {
     line-height: 1;
 }
 
-.d-handle-badge svg {
+.dge-handle-badge svg {
     width: 12px;
     height: 12px;
     stroke-width: 2px;
 }
 
-.md-dragger-handle:hover .d-handle-badge {
+.md-dragger-handle:hover .dge-handle-badge {
     color: var(--text-normal);
 }
 
 /* Simple handles: hide the block type badge and make the capsule chrome
    transparent while keeping its padding as a press target. */
-body.d-simple-handles .d-handle-capsule,
-body.d-simple-handles .md-dragger-handle:hover .d-handle-capsule,
-body.d-simple-handles:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-capsule {
+body.dge-simple-handles .dge-handle-capsule,
+body.dge-simple-handles .md-dragger-handle:hover .dge-handle-capsule,
+body.dge-simple-handles:not(.dge-dragging) .md-dragger-handle.is-selected .dge-handle-capsule {
     border-color: transparent;
     background: transparent;
 }
 
-body.d-simple-handles .d-handle-badge {
+body.dge-simple-handles .dge-handle-badge,
+body.dge-hide-type-icon .dge-handle-badge {
     display: none;
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutters {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutters {
     overflow: visible;
 }
 
 /* A lone overlay handle gutter should preserve the original text edge.
    Keep Obsidian's native spacing when line numbers or other gutters exist. */
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutters:has(> .md-dragger-gutter:only-child) {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutters:has(> .md-dragger-gutter:only-child) {
     margin-inline-end: 0;
 }
 
@@ -103,7 +104,7 @@ body.d-simple-handles .d-handle-badge {
 }
 
 /* Adapter gutter — zero-width overlay layout for Obsidian. */
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutter.md-dragger-gutter {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter {
     flex: 0 0 0;
     width: 0;
     min-width: 0;
@@ -113,7 +114,7 @@ body.d-simple-handles .d-handle-badge {
     z-index: 4;
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement {
     position: relative;
     display: block;
     box-sizing: border-box;
@@ -131,7 +132,7 @@ body.d-simple-handles .d-handle-badge {
    drops the line-height strut, so vertical-align: middle has nothing to align
    to. The handle box is that strut — one line high, at the top of the cell
    (wrapped lines stay below it). 1lh is the line-height already on the cell. */
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
     display: flex;
     width: max-content;
     max-width: none;
@@ -139,35 +140,34 @@ body.d-simple-handles .d-handle-badge {
     justify-content: center;
     height: 1lh;
     transform: translateX(
-        calc(var(--d-handle-horizontal-offset-px, 0px) + var(--d-handle-text-offset, 0px) + var(--d-handle-edge-shift, -100%))
+        calc(var(--dge-handle-horizontal-offset-px, 0px) + var(--dge-handle-text-offset, 0px) + var(--dge-handle-edge-shift, -100%))
     );
     pointer-events: auto;
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutters-before .md-dragger-gutter {
-    --d-handle-edge-shift: calc(-100% - var(--d-collapse-indicator-offset, 0px));
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutters-before .md-dragger-gutter {
+    --dge-handle-edge-shift: calc(-100% - var(--dge-collapse-indicator-offset, 0px));
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutters-after .md-dragger-gutter {
-    --d-handle-edge-shift: 0%;
-    --d-handle-text-offset: 0px;
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutters-after .md-dragger-gutter {
+    --dge-handle-edge-shift: calc(0% + var(--dge-collapse-indicator-offset, 0px));
 }
 
 /* Logical before is physically right in an RTL editor. Anchor at the
    gutter edge and mirror the host's measured offset and handle shift. */
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor:dir(rtl) .cm-gutters-before .md-dragger-gutter {
-    --d-handle-edge-shift: var(--d-collapse-indicator-offset, 0px);
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor:dir(rtl) .cm-gutters-before .md-dragger-gutter {
+    --dge-handle-edge-shift: var(--dge-collapse-indicator-offset, 0px);
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor:dir(rtl) .cm-gutters-after .md-dragger-gutter {
-    --d-handle-edge-shift: -100%;
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor:dir(rtl) .cm-gutters-after .md-dragger-gutter {
+    --dge-handle-edge-shift: calc(-100% - var(--dge-collapse-indicator-offset, 0px));
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor:dir(rtl) .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor:dir(rtl) .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
     position: absolute;
     left: 0;
     top: 0;
-    transform: translateX(calc(-1 * var(--d-handle-horizontal-offset-px, 0px) + var(--d-handle-text-offset, 0px) + var(--d-handle-edge-shift, 0%)));
+    transform: translateX(calc(-1 * var(--dge-handle-horizontal-offset-px, 0px) + var(--dge-handle-text-offset, 0px) + var(--dge-handle-edge-shift, 0%)));
 }
 
 /* Obsidian opens a nested CM6 editor inside a focused table cell (Live
@@ -187,8 +187,8 @@ body.d-simple-handles .d-handle-badge {
 }
 
 .md-dragger-handle:hover {
-    opacity: 1;
-    color: var(--d-handle-color-hover, var(--d-handle-color, var(--text-accent)));
+    opacity: var(--dge-handle-hover-opacity, 1);
+    color: var(--dge-handle-color-hover, var(--dge-handle-color, var(--text-accent)));
     filter: brightness(1.08);
 }
 
@@ -204,7 +204,7 @@ body.d-simple-handles .d-handle-badge {
     filter: none;
 }
 
-body:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-core {
+body:not(.dge-dragging) .md-dragger-handle.is-selected .dge-handle-core {
     mask: none;
     position: relative;
     width: 14px;
@@ -216,7 +216,7 @@ body:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-core {
         0 2px 8px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
 }
 
-body:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-core::before {
+body:not(.dge-dragging) .md-dragger-handle.is-selected .dge-handle-core::before {
     content: '';
     position: absolute;
     left: 4px;
@@ -228,71 +228,71 @@ body:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-core::before {
     transform: rotate(45deg);
 }
 
-.obsidian-dragger-external-target {
+.dge-external-target {
     background-color: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
     outline: 1px solid var(--interactive-accent);
     border-radius: var(--radius-s, 4px);
 }
 
-.d-handle-core {
-    width: var(--d-handle-core-size, 10px);
-    height: var(--d-handle-core-size, 10px);
+.dge-handle-core {
+    width: var(--dge-handle-core-size, 10px);
+    height: var(--dge-handle-core-size, 10px);
     border-radius: 999px;
     background: currentColor;
     box-shadow:
         0 0 0 1px rgba(255, 255, 255, 0.18),
-        0 0 8px var(--d-handle-color, var(--interactive-accent));
+        0 0 8px var(--dge-handle-color, var(--interactive-accent));
 }
 
 /* 手柄图标样式：六点抓手 */
-[data-d-handle-icon="grip-dots"] .d-handle-core {
+[data-dge-handle-icon="grip-dots"] .dge-handle-core {
     width: auto;
     height: auto;
     border-radius: 0;
     background: none;
     box-shadow: none;
-    font-size: var(--d-grip-dots-core-size, 16px);
+    font-size: var(--dge-grip-dots-core-size, 16px);
     line-height: 1;
 }
-[data-d-handle-icon="grip-dots"] .d-handle-core::before {
+[data-dge-handle-icon="grip-dots"] .dge-handle-core::before {
     content: '⠿';
 }
 
 /* 手柄图标样式：三横线 */
-[data-d-handle-icon="grip-lines"] .d-handle-core {
+[data-dge-handle-icon="grip-lines"] .dge-handle-core {
     width: auto;
     height: auto;
     border-radius: 0;
     background: none;
     box-shadow: none;
-    font-size: var(--d-handle-core-size, 10px);
+    font-size: var(--dge-handle-core-size, 10px);
     line-height: 1;
 }
-[data-d-handle-icon="grip-lines"] .d-handle-core::before {
+[data-dge-handle-icon="grip-lines"] .dge-handle-core::before {
     content: '☰';
 }
 
 /* 手柄图标样式：方块 */
-[data-d-handle-icon="square"] .d-handle-core {
+[data-dge-handle-icon="square"] .dge-handle-core {
     border-radius: 2px;
 }
 
-[data-d-handle-icon="custom"] .d-handle-core {
-    width: var(--d-grip-dots-core-size, 16px);
-    height: var(--d-grip-dots-core-size, 16px);
+[data-dge-handle-icon="custom"] .dge-handle-core {
+    width: var(--dge-grip-dots-core-size, 16px);
+    height: var(--dge-grip-dots-core-size, 16px);
     border-radius: 0;
     background: currentColor;
     box-shadow: none;
-    mask: var(--d-custom-handle-icon) center / contain no-repeat;
+    mask: var(--dge-custom-handle-icon) center / contain no-repeat;
 }
 
-.d-handle-icon-suggestion {
+.dge-handle-icon-suggestion {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor {
     position: relative;
     /* Own stacking context: drag overlays live inside the editor (absolute,
        z 2) and can never escape above Obsidian's app chrome, which sits in
@@ -300,142 +300,180 @@ body:not(.d-dragging) .md-dragger-handle.is-selected .d-handle-core::before {
     z-index: 0;
 }
 
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-content > .cm-line {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-content > .cm-line {
     position: relative;
     overflow: visible;
 }
 
 /* 统一拖拽视觉样式变量（源块高亮；attribute 在 body 上） */
 body,
-body[data-d-drag-source-style="subtle"] {
-    --d-drag-source-bg: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
-    --d-drag-source-border: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+body[data-dge-drag-source-style="subtle"] {
+    --dge-drag-source-bg: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+    --dge-drag-source-border: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
 }
 
-body[data-d-drag-source-style="outline"] {
-    --d-drag-source-bg: transparent;
-    --d-drag-source-border: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+body[data-dge-drag-source-style="outline"] {
+    --dge-drag-source-bg: transparent;
+    --dge-drag-source-border: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
 }
 
-body[data-d-drag-source-style="filled"] {
-    --d-drag-source-bg: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
-    --d-drag-source-border: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+body[data-dge-drag-source-style="filled"] {
+    --dge-drag-source-bg: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+    --dge-drag-source-border: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
 }
 
 /* 选区高亮：CM6 行装饰，与手柄同一渲染管线，随文本流滚动零延迟。
    背景与左右边缘线直接画在行上，无绝对定位 overlay。每行通过行内
    --d-source-level（adapter listLevel，源自引擎 parseLine 的嵌套层级）与 view 级
-   --d-list-indent-step（Obsidian 渲染缩进步长）相乘得到左缘位置：
-   嵌套越深，蒙版左缘越靠右。左缘竖线是定位在 --d-source-left 的 2px
+   --dge-list-indent-step（Obsidian 渲染缩进步长）相乘得到左缘位置：
+   嵌套越深，蒙版左缘越靠右。左缘竖线是定位在 --dge-source-left 的 2px
    渐变（box-shadow inset 的可见区域是 [0, offset) 整块，不能用）。 */
 .cm-line.md-dragger-drag-source {
-    --d-source-left: calc(var(--d-source-level, 0) * var(--d-list-indent-step, 0px));
+    --dge-source-left: calc(var(--d-source-level, 0) * var(--dge-list-indent-step, 0px));
     background:
-        linear-gradient(var(--d-drag-source-border), var(--d-drag-source-border)) no-repeat,
-        linear-gradient(90deg, transparent 0 var(--d-source-left), var(--d-drag-source-bg) var(--d-source-left));
+        linear-gradient(var(--dge-drag-source-border), var(--dge-drag-source-border)) no-repeat,
+        linear-gradient(90deg, transparent 0 var(--dge-source-left), var(--dge-drag-source-bg) var(--dge-source-left));
     background-size: 2px 100%, 100% 100%;
-    background-position: var(--d-source-left) 0, 0 0;
-    box-shadow: inset -1px 0 0 0 var(--d-drag-source-border);
+    background-position: var(--dge-source-left) 0, 0 0;
+    box-shadow: inset -1px 0 0 0 var(--dge-drag-source-border);
 }
 
-body[data-d-drag-source-highlight="off"] .cm-line.md-dragger-drag-source {
+body[data-dge-drag-source-highlight="off"] .cm-line.md-dragger-drag-source {
     background: transparent;
     box-shadow: none;
 }
 
 /* 常态显示拖拽手柄 */
-body.d-handles-always .md-dragger-handle {
-    opacity: 0.6;
+body.dge-handles-always .md-dragger-handle {
+    opacity: var(--dge-handle-opacity, 0.4);
 }
 
-body.d-handles-always .md-dragger-handle:hover {
+body.dge-handles-always .md-dragger-handle:hover {
+    opacity: var(--dge-handle-hover-opacity, 1);
+}
+
+body.dge-handles-always .md-dragger-handle.is-selected {
     opacity: 1;
 }
 
 /* 默认 hover：指针在该块行上时 host 加 is-visible；gutter 自身 hover 也显示 */
-body:not(.d-handles-always):not(.d-handles-hidden):not(.d-mobile-handles-hidden)
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .md-dragger-handle.is-visible,
-body:not(.d-handles-always):not(.d-handles-hidden):not(.d-mobile-handles-hidden)
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement:hover > .md-dragger-handle {
-    opacity: 0.5;
+body:not(.dge-handles-always):not(.dge-handles-hidden):not(.dge-mobile-handles-hidden)
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .md-dragger-handle.is-visible,
+body:not(.dge-handles-always):not(.dge-handles-hidden):not(.dge-mobile-handles-hidden)
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement:hover > .md-dragger-handle {
+    opacity: var(--dge-handle-opacity, 0.4);
 }
 
-body.d-handles-hidden .md-dragger-handle,
-body.d-mobile-handles-hidden .md-dragger-handle {
-    display: none;
+body:not(.dge-handles-always):not(.dge-handles-hidden):not(.dge-mobile-handles-hidden)
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle:hover {
+    opacity: var(--dge-handle-hover-opacity, 1);
+}
+
+body:not(.dge-handles-always):not(.dge-handles-hidden):not(.dge-mobile-handles-hidden)
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle.is-selected {
+    opacity: 1;
+}
+
+/* !important: the gutter layout rules above are more specific and set
+   display: flex, so a hidden handle would still catch the pointer. */
+body.dge-handles-hidden .md-dragger-handle,
+body.dge-mobile-handles-hidden .md-dragger-handle,
+body.dge-hide-paragraph .md-dragger-handle[data-dge-block-kind="paragraph"],
+body.dge-hide-heading .md-dragger-handle[data-dge-block-kind="heading"],
+body.dge-hide-bullet .md-dragger-handle[data-dge-block-kind="bullet"],
+body.dge-hide-ordered .md-dragger-handle[data-dge-block-kind="ordered"],
+body.dge-hide-task .md-dragger-handle[data-dge-block-kind="task"],
+body.dge-hide-quote .md-dragger-handle[data-dge-block-kind="quote"],
+body.dge-hide-code .md-dragger-handle[data-dge-block-kind="code"],
+body.dge-hide-table .md-dragger-handle[data-dge-block-kind="table"],
+body.dge-hide-callout .md-dragger-handle[data-dge-block-kind="callout"],
+body.dge-hide-other .md-dragger-handle[data-dge-block-kind="other"] {
+    display: none !important;
+}
+
+/* The scroller clips handles that overhang its edge. When the margin beside
+   the text is narrower than a handle ("Readable line length" off, narrow
+   panes, line numbers), the host measures the shortfall and the sizer
+   reserves it, which keeps title, properties and body aligned. */
+.markdown-source-view.mod-cm6 > .cm-editor.dge-root-editor[data-dge-handle-inset="left"] > .cm-scroller > .cm-sizer {
+    padding-left: var(--dge-handle-inset);
+}
+
+.markdown-source-view.mod-cm6 > .cm-editor.dge-root-editor[data-dge-handle-inset="right"] > .cm-scroller > .cm-sizer {
+    padding-right: var(--dge-handle-inset);
 }
 
 /* Mobile drag mode: suppress native text selection */
 /* Obsidian phone gutters have a negative inline-start margin. Reserve a
    real rail for visible handles so they remain inside the screen. */
-body.is-mobile:not(.d-handles-hidden):not(.d-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutter.md-dragger-gutter {
-    --d-mobile-gutter-width: max(22px, calc(var(--d-handle-width, var(--d-handle-size, 20px)) + 2 * max(var(--d-handle-horizontal-offset-px, 0px), -1 * var(--d-handle-horizontal-offset-px, 0px))));
-    flex: 0 0 var(--d-mobile-gutter-width);
-    width: var(--d-mobile-gutter-width);
-    min-width: var(--d-mobile-gutter-width);
-    max-width: var(--d-mobile-gutter-width);
+body.is-mobile:not(.dge-handles-hidden):not(.dge-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter {
+    --dge-mobile-gutter-width: max(22px, calc(var(--dge-handle-width, var(--dge-handle-size, 20px)) + 2 * max(var(--dge-handle-horizontal-offset-px, 0px), -1 * var(--dge-handle-horizontal-offset-px, 0px))));
+    flex: 0 0 var(--dge-mobile-gutter-width);
+    width: var(--dge-mobile-gutter-width);
+    min-width: var(--dge-mobile-gutter-width);
+    max-width: var(--dge-mobile-gutter-width);
 }
 
-body.is-mobile:not(.d-handles-hidden):not(.d-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement {
+body.is-mobile:not(.dge-handles-hidden):not(.dge-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement {
     width: 100%;
     min-width: 100%;
     max-width: 100%;
 }
 
-body.is-mobile:not(.d-handles-hidden):not(.d-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
+body.is-mobile:not(.dge-handles-hidden):not(.dge-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
     position: absolute;
     left: 50%;
     top: 0;
-    transform: translateX(calc(-50% + var(--d-handle-horizontal-offset-px, 0px)));
+    transform: translateX(calc(-50% + var(--dge-handle-horizontal-offset-px, 0px)));
 }
 
-body.is-mobile:not(.d-handles-hidden):not(.d-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.d-root-editor:dir(rtl) .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
-    transform: translateX(calc(-50% - var(--d-handle-horizontal-offset-px, 0px)));
+body.is-mobile:not(.dge-handles-hidden):not(.dge-mobile-handles-hidden) .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor:dir(rtl) .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
+    transform: translateX(calc(-50% - var(--dge-handle-horizontal-offset-px, 0px)));
 }
 
-.is-phone .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-gutters-before:has(> .md-dragger-gutter) {
+.is-phone .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-gutters-before:has(> .md-dragger-gutter) {
     margin-inline-start: 0;
 }
 
-body.d-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.d-root-editor,
-body.d-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-scroller,
-body.d-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-content,
-body.d-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-line {
+body.dge-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor,
+body.dge-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-scroller,
+body.dge-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-content,
+body.dge-mobile-drag-mode-enabled .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-line {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
 }
 
-body.d-dragging {
+body.dge-dragging {
     cursor: grabbing;
 }
 
-body.d-dragging * {
+body.dge-dragging * {
     cursor: grabbing;
 }
 
-body.d-dragging.d-dragging-copy,
-body.d-dragging.d-dragging-copy * {
+body.dge-dragging.dge-dragging-copy,
+body.dge-dragging.dge-dragging-copy * {
     cursor: copy;
 }
 
-body.d-dragging .cm-line:hover {
+body.dge-dragging .cm-line:hover {
     background-color: transparent;
 }
 
-body.d-dragging,
-body.d-mobile-gesture-lock {
+body.dge-dragging,
+body.dge-mobile-gesture-lock {
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: none;
 }
 
-body.d-dragging .markdown-source-view.mod-cm6 .cm-editor.d-root-editor,
-body.d-dragging .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-scroller,
-body.d-dragging .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-content,
-body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-editor,
-body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-scroller,
-body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-editor .cm-content {
+body.dge-dragging .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor,
+body.dge-dragging .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-scroller,
+body.dge-dragging .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-content,
+body.dge-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor,
+body.dge-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-scroller,
+body.dge-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.dge-root-editor .cm-content {
     touch-action: none;
     overscroll-behavior: none;
     -webkit-user-select: none;
@@ -464,11 +502,11 @@ body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-edito
     content: '';
     position: absolute;
     z-index: 2;
-    left: var(--d-seam-left, 0px);
+    left: var(--dge-seam-left, 0px);
     right: 0;
     height: 2px;
     border-radius: 2px;
-    background: var(--d-drop-indicator-color, var(--d-drag-source-border, var(--interactive-accent)));
+    background: var(--dge-drop-indicator-color, var(--dge-drag-source-border, var(--interactive-accent)));
     pointer-events: none;
 }
 
@@ -495,19 +533,19 @@ body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-edito
     background: var(--text-faint);
 }
 
-.d-block-type-submenu-title {
+.dge-block-type-submenu-title {
     display: flex;
     align-items: center;
     width: 100%;
 }
 
-.d-block-type-submenu-title-label {
+.dge-block-type-submenu-title-label {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.d-block-type-submenu-title-chevron {
+.dge-block-type-submenu-title-chevron {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -516,12 +554,12 @@ body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-edito
     color: var(--text-muted);
 }
 
-.d-block-type-submenu-title-chevron svg {
+.dge-block-type-submenu-title-chevron svg {
     width: var(--icon-size, 18px);
     height: var(--icon-size, 18px);
 }
 
-.menu.d-block-type-flyout {
+.menu.dge-block-type-flyout {
     position: fixed;
     min-width: 10em;
     max-height: min(70vh, 320px);
@@ -530,22 +568,22 @@ body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-edito
     z-index: 10000;
 }
 
-.menu.d-block-type-flyout .d-block-type-flyout-item {
+.menu.dge-block-type-flyout .dge-block-type-flyout-item {
     cursor: pointer;
 }
 
-.menu.d-block-type-flyout .d-block-type-flyout-item:hover {
+.menu.dge-block-type-flyout .dge-block-type-flyout-item:hover {
     background-color: var(--background-modifier-hover);
 }
 
-.d-settings-nav {
+.dge-settings-nav {
     display: flex;
     gap: 0;
     border-bottom: 1px solid var(--background-modifier-border);
     margin-bottom: var(--size-4-4);
 }
 
-.d-settings-tab {
+.dge-settings-tab {
     flex: 1;
     padding: var(--size-4-2) var(--size-4-4);
     background: none;
@@ -558,37 +596,37 @@ body.d-mobile-gesture-lock .markdown-source-view.mod-cm6 .cm-editor.d-root-edito
     transition: color 0.15s, border-color 0.15s;
 }
 
-.d-settings-tab:hover {
+.dge-settings-tab:hover {
     color: var(--text-normal);
 }
 
-.d-settings-tab.is-active {
+.dge-settings-tab.is-active {
     color: var(--text-normal);
     border-bottom-color: var(--interactive-accent);
     font-weight: var(--font-semibold);
 }
 
-.setting-item .d-setting-number-input {
+.setting-item .dge-setting-number-input {
     width: 4em;
     text-align: center;
     font-variant-numeric: tabular-nums;
 }
 
-.d-theme-accent-probe {
+.dge-theme-accent-probe {
     display: none;
     background-color: var(--interactive-accent);
 }
 
 /* Canvas cards: the editor fills the card's iframe, so a handle left of
    the text would overhang the card's edge and be clipped. The host marks card
-   editors and sets --d-gutter-left (the gutter's distance from the editor's
+   editors and sets --dge-gutter-left (the gutter's distance from the editor's
    left edge); the handle's left edge stays inside, shifted only as far as
    needed. The text doesn't move. */
-.markdown-source-view.mod-cm6 .cm-editor.d-root-editor[data-d-card-editor] .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
+.markdown-source-view.mod-cm6 .cm-editor.dge-root-editor[data-dge-card-editor] .cm-gutter.md-dragger-gutter .cm-gutterElement > .md-dragger-handle {
     transform: translateX(
         max(
-            calc(var(--d-handle-horizontal-offset-px, 0px) + var(--d-handle-text-offset, 0px) + var(--d-handle-edge-shift, -100%)),
-            calc(-1 * var(--d-gutter-left))
+            calc(var(--dge-handle-horizontal-offset-px, 0px) + var(--dge-handle-text-offset, 0px) + var(--dge-handle-edge-shift, -100%)),
+            calc(-1 * var(--dge-gutter-left))
         )
     );
 }

@@ -1,6 +1,6 @@
 import type { EditorView } from '@codemirror/view';
 import { applyCommit } from 'md-dragger/adapter/codemirror';
-import type { DocEdit } from 'md-dragger/domain';
+import type { DocEdit, LineRange } from 'md-dragger/domain';
 import type { App, MarkdownView } from 'obsidian';
 import { getCodeMirrorView } from './views';
 
@@ -31,20 +31,53 @@ export function relocateMovedFolds(folds: Fold[], moved: FoldMove): Fold[] {
     return result;
 }
 
+function liveFoldModes(app: App): Map<EditorView, FoldMode> {
+    const modes = new Map<EditorView, FoldMode>();
+    for (const leaf of app.workspace.getLeavesOfType('markdown')) {
+        if (leaf.view.getViewType?.() !== 'markdown') continue;
+        const markdownView = leaf.view as MarkdownView;
+        const view = getCodeMirrorView(markdownView);
+        const mode = (markdownView as MarkdownView & { currentMode?: Partial<FoldMode> }).currentMode;
+        if (view && typeof mode?.getFoldInfo === 'function' && typeof mode.applyFoldInfo === 'function') {
+            modes.set(view, mode as FoldMode);
+        }
+    }
+    return modes;
+}
+
+/**
+ * Runs `commit`, which permutes line ranges without changing the line count, and folds again whatever was folded.
+ * Editors outside a Markdown tab (hover popovers, cards) expose no fold state and are committed as they are.
+ */
+export function restoreFoldsAfterReorder(
+    app: App | null,
+    view: EditorView,
+    moves: { from: LineRange; toStartLine: number }[],
+    commit: () => void,
+): void {
+    const mode = app ? liveFoldModes(app).get(view) : undefined;
+    const before = mode?.getFoldInfo()?.folds ?? [];
+    commit();
+    if (!mode || before.length === 0) return;
+    const folds = before.map((fold) => {
+        const move = moves.find(({ from }) => fold.from + 1 >= from.startLine && fold.to + 1 <= from.endLine);
+        const delta = move ? move.toStartLine - move.from.startLine : 0;
+        return { from: fold.from + delta, to: fold.to + delta };
+    });
+    try {
+        mode.applyFoldInfo({ folds, lines: view.state.doc.lines });
+    } catch {
+        // The text is already reordered. Do not report a failure.
+        console.error('Dragger: List reordered, but its collapsed state could not be restored.');
+    }
+}
+
 export function applyFoldPreservingCommit(app: App, edits: DocEdit[]): void {
     const destination = edits.find((edit) => edit.moved);
     const moved = destination?.moved;
     const modes = new Map<EditorView, FoldMode>();
     if (moved) {
-        for (const leaf of app.workspace.getLeavesOfType('markdown')) {
-            if (leaf.view.getViewType?.() !== 'markdown') continue;
-            const markdownView = leaf.view as MarkdownView;
-            const view = getCodeMirrorView(markdownView);
-            const mode = (markdownView as MarkdownView & { currentMode?: Partial<FoldMode> }).currentMode;
-            if (view && typeof mode?.getFoldInfo === 'function' && typeof mode.applyFoldInfo === 'function') {
-                modes.set(view, mode as FoldMode);
-            }
-        }
+        for (const [view, mode] of liveFoldModes(app)) modes.set(view, mode);
     }
     const source = [...modes].find(([view]) => view.state.doc === moved?.sourceDoc);
     const target = [...modes].find(([view]) => view.state.doc === destination?.doc);

@@ -1,10 +1,10 @@
 {
-    "name": "obsidian-dragger",
-    "version": "2.3.1",
-    "description": "Drag and drop any block to rearrange content in Obsidian",
+    "name": "obsidian-dragger-enhanced",
+    "version": "1.0.0",
+    "description": "Dragger Enhanced: drag and drop any block to rearrange notes in Obsidian",
     "repository": {
         "type": "git",
-        "url": "https://github.com/Ariestar/obsidian-dragger"
+        "url": "https://github.com/cozy51/obsidian-dragger-enhanced"
     },
     "scripts": {
         "dev": "node esbuild.config.mjs",
@@ -35,7 +35,10 @@
         "drag-drop",
         "blocks"
     ],
-    "author": "Ariestar",
+    "author": "cozy51",
+    "contributors": [
+        "Ariestar (https://github.com/Ariestar)"
+    ],
     "license": "MIT",
     "engines": {
         "node": ">=22.12.0"

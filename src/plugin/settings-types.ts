@@ -1,5 +1,7 @@
 import { DEFAULT_HANDLE_SIZE_PX, MIN_HANDLE_SIZE_PX, MAX_HANDLE_SIZE_PX } from '../shared/constants';
 import type { BlockStyleDefinition } from './block-styles';
+import type { HandleBlockKind } from '../shared/block-kinds';
+import type { DisplayLanguage } from './i18n';
 import { DEFAULT_BLOCK_MENU_ORDERS, type BlockMenuOrders } from './block-menu-items';
 
 export type HandleVisibilityMode = 'always' | 'hover' | 'hidden';
@@ -7,7 +9,23 @@ export type HandleIconStyle = 'dot' | 'grip-dots' | 'grip-lines' | 'square' | 'c
 export type BlockSelectionVisualStyle = 'outline' | 'subtle' | 'filled';
 export type HandleGutterPosition = 'left' | 'right';
 
-export interface DragNDropSettings {
+/** One flat `showHandle…` toggle per block kind, so each is a plain settings control. */
+export const HANDLE_KIND_SETTINGS = {
+    paragraph: 'showHandleParagraph',
+    heading: 'showHandleHeading',
+    bullet: 'showHandleBullet',
+    ordered: 'showHandleOrdered',
+    task: 'showHandleTask',
+    quote: 'showHandleQuote',
+    code: 'showHandleCode',
+    table: 'showHandleTable',
+    callout: 'showHandleCallout',
+    other: 'showHandleOther',
+} as const satisfies Record<HandleBlockKind, string>;
+export type HandleKindSettingKey = (typeof HANDLE_KIND_SETTINGS)[HandleBlockKind];
+
+export interface DragNDropSettings extends Record<HandleKindSettingKey, boolean> {
+    displayLanguage: DisplayLanguage;
     handleColorMode: 'theme' | 'custom';
     handleColor: string;
     handleVisibility: HandleVisibilityMode;
@@ -15,6 +33,14 @@ export interface DragNDropSettings {
     enableHandleCapsule: boolean;
     customHandleIcon: string;
     handleSize: number;
+    /** Percent; 100 is fully opaque. */
+    handleOpacity: number;
+    handleHoverOpacity: number;
+    showBlockTypeIcon: boolean;
+    /** Keep handles visible and clear of the text and line numbers whatever margin the editor has. */
+    autoAdjustHandlePosition: boolean;
+    /** Handles on bulleted, numbered and task list items only, whatever the per-kind toggles say. */
+    listOnlyMode: boolean;
     indicatorColorMode: 'theme' | 'custom';
     indicatorColor: string;
     enableMultiLineSelection: boolean;
@@ -48,7 +74,9 @@ export interface DragNDropSettings {
  * fields of DragNDropSettings.
  */
 export const NUMERIC_SETTING_RANGES = {
-    handleSize: { min: MIN_HANDLE_SIZE_PX, max: MAX_HANDLE_SIZE_PX, step: 2 },
+    handleSize: { min: MIN_HANDLE_SIZE_PX, max: MAX_HANDLE_SIZE_PX, step: 1 },
+    handleOpacity: { min: 0, max: 100, step: 5 },
+    handleHoverOpacity: { min: 0, max: 100, step: 5 },
     handleHorizontalOffsetPx: { min: -80, max: 80, step: 1 },
     mobileDragLongPressMs: { min: 50, max: 800, step: 10 },
     mouseRangeSelectLongPressMs: { min: 50, max: 2000, step: 10 },
@@ -59,13 +87,29 @@ export const NUMERIC_SETTING_RANGES = {
 export type NumericSettingKey = keyof typeof NUMERIC_SETTING_RANGES;
 
 export const DEFAULT_SETTINGS: DragNDropSettings = {
+    displayLanguage: 'ja',
     handleColorMode: 'theme',
     handleColor: '#8a8a8a',
-    handleVisibility: 'hover',
+    handleVisibility: 'always',
     handleIcon: 'grip-dots',
     enableHandleCapsule: true,
     customHandleIcon: 'grip-vertical',
     handleSize: DEFAULT_HANDLE_SIZE_PX,
+    handleOpacity: 40,
+    handleHoverOpacity: 100,
+    showBlockTypeIcon: true,
+    autoAdjustHandlePosition: true,
+    listOnlyMode: false,
+    showHandleParagraph: true,
+    showHandleHeading: true,
+    showHandleBullet: true,
+    showHandleOrdered: true,
+    showHandleTask: true,
+    showHandleQuote: true,
+    showHandleCode: true,
+    showHandleTable: true,
+    showHandleCallout: true,
+    showHandleOther: true,
     indicatorColorMode: 'theme',
     indicatorColor: '#7a7a7a',
     enableMultiLineSelection: true,

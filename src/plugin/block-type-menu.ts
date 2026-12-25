@@ -1,4 +1,5 @@
 import { Menu, Notice, Platform, setIcon } from 'obsidian';
+import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { pointInTopDocument } from 'md-dragger/adapter/codemirror';
 import {
@@ -9,7 +10,9 @@ import {
     type BlockMenuGroup,
     type BlockTypeConversionOption,
 } from './block-menu-items';
-import { t } from './i18n';
+import { t, type I18nStrings } from './i18n';
+import { canReorder, LIST_REORDER_ACTIONS, listGroupAt, type ListReorderAction } from './list-reorder';
+import { reorderList } from './list-reorder-command';
 import {
     copyBlockLink,
     copyCurrentBlock,
@@ -26,8 +29,18 @@ type BlockMenuAction = {
     warning?: boolean;
 };
 
-const FLYOUT_CLASS = 'd-block-type-flyout';
-const FLYOUT_ITEM_CLASS = 'd-block-type-flyout-item';
+const FLYOUT_CLASS = 'dge-block-type-flyout';
+const FLYOUT_ITEM_CLASS = 'dge-block-type-flyout-item';
+
+const LIST_REORDER_ITEMS: Record<ListReorderAction, { labelKey: keyof I18nStrings; icon: string }> = {
+    'move-up': { labelKey: 'listMoveUp', icon: 'arrow-up' },
+    'move-down': { labelKey: 'listMoveDown', icon: 'arrow-down' },
+    'move-top': { labelKey: 'listMoveTop', icon: 'arrow-up-to-line' },
+    'move-bottom': { labelKey: 'listMoveBottom', icon: 'arrow-down-to-line' },
+    'sort-asc': { labelKey: 'listSortAsc', icon: 'arrow-down-az' },
+    'sort-desc': { labelKey: 'listSortDesc', icon: 'arrow-down-za' },
+    reverse: { labelKey: 'listReverse', icon: 'arrow-up-down' },
+};
 
 const actionCommands: Record<BlockMenuActionId, (view: EditorView, line: number) => () => boolean | Promise<boolean>> =
     {
@@ -86,6 +99,8 @@ function showRootMenu(view: EditorView, event: MouseEvent | PointerEvent | null,
         });
     });
 
+    addListReorderItems(menu, view, line);
+
     const groups: BlockMenuGroup[] = [];
     for (const entry of getBlockMenuEntries(settings)) {
         if ('options' in entry) {
@@ -133,6 +148,37 @@ function showRootMenu(view: EditorView, event: MouseEvent | PointerEvent | null,
     }
 }
 
+/** Move and sort entries, for list items only. */
+function addListReorderItems(menu: Menu, view: EditorView, line: number): void {
+    const { doc } = view.state;
+    if (line > doc.lines) return;
+    const group = listGroupAt(doc, line, view.state.facet(EditorState.tabSize));
+    if (!group) return;
+    const i = t();
+    for (const action of LIST_REORDER_ACTIONS) {
+        const { labelKey, icon } = LIST_REORDER_ITEMS[action];
+        menu.addItem((item) =>
+            item
+                .setTitle(i[labelKey])
+                .setIcon(icon)
+                .setDisabled(!canReorder(group, action))
+                .onClick(() => {
+                    // The line number is only valid for the document the menu was opened on.
+                    const result = view.state.doc === doc ? reorderList(view, line, action) : 'failed';
+                    if (result === 'failed') new Notice(t().listReorderFailed);
+                    if (result === 'unchanged') new Notice(t().listReorderUnchanged);
+                }),
+        );
+    }
+    menu.addSeparator();
+}
+
+/** Removes everything the menu put on screen; used when the plugin is unloaded. */
+export function closeBlockTypeMenu(): void {
+    disposeFlyout();
+    rootMenu?.hide();
+}
+
 function showGroupPage(view: EditorView, group: BlockMenuGroup, line: number, settings: BlockMenuSettings): void {
     disposeFlyout();
     const menu = new Menu();
@@ -160,12 +206,12 @@ function bindDesktopGroupHover(view: EditorView, line: number, doc: Document, gr
     if (!menuEl) return;
 
     for (const item of Array.from(menuEl.querySelectorAll<HTMLElement>('.menu-item'))) {
-        if (item.dataset.dGroupHoverBound === 'true') continue;
-        const title = item.querySelector<HTMLElement>('.d-block-type-submenu-title-label')?.textContent?.trim();
+        if (item.dataset.dgeGroupHoverBound === 'true') continue;
+        const title = item.querySelector<HTMLElement>('.dge-block-type-submenu-title-label')?.textContent?.trim();
         const group = groups.find((candidate) => candidate.label === title);
         if (!group) continue;
 
-        item.dataset.dGroupHoverBound = 'true';
+        item.dataset.dgeGroupHoverBound = 'true';
         item.addEventListener('pointerenter', () => {
             openFlyout(view, group, item, line);
         });
@@ -343,14 +389,14 @@ function addActionItem(menu: Menu, action: BlockMenuAction): void {
 function createGroupTitle(labelText: string): DocumentFragment {
     const fragment = activeWindow.createFragment();
     const title = activeWindow.createSpan();
-    title.className = 'd-block-type-submenu-title';
+    title.className = 'dge-block-type-submenu-title';
 
     const label = activeWindow.createSpan();
-    label.className = 'd-block-type-submenu-title-label';
+    label.className = 'dge-block-type-submenu-title-label';
     label.textContent = labelText;
 
     const chevron = activeWindow.createSpan();
-    chevron.className = 'd-block-type-submenu-title-chevron';
+    chevron.className = 'dge-block-type-submenu-title-chevron';
     chevron.setAttribute('aria-hidden', 'true');
     setIcon(chevron, 'chevron-right');
 

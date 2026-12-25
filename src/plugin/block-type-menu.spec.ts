@@ -202,11 +202,11 @@ describe('block menu translations', () => {
         await Promise.resolve();
         const root = mock.menus[0];
         root[1].dispatchEvent(new MouseEvent('pointerenter'));
-        expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.d-block-type-flyout-item')))).toEqual(
+        expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.dge-block-type-flyout-item')))).toEqual(
             [1, 2, 3, 4, 5, 6].map((level) => `${i.blockMenuHeading} ${level}`),
         );
         root[4].dispatchEvent(new MouseEvent('pointerenter'));
-        expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.d-block-type-flyout-item')))).toEqual([
+        expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.dge-block-type-flyout-item')))).toEqual([
             i.blockMenuCalloutNote,
             i.blockMenuCalloutAbstract,
             i.blockMenuCalloutInfo,
@@ -222,7 +222,7 @@ describe('block menu translations', () => {
             i.blockMenuCalloutQuote,
         ]);
         root[9].dispatchEvent(new MouseEvent('pointerenter'));
-        expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.d-block-type-flyout-item')))).toEqual([
+        expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.dge-block-type-flyout-item')))).toEqual([
             'My style',
         ]);
     });
@@ -244,7 +244,7 @@ describe('block menu translations', () => {
                 selectTranslations(mock.language).blockMenuBack,
                 ...entry.options.map((option) => option.label),
             ]);
-            expect(document.querySelector('.d-block-type-flyout')).toBeNull();
+            expect(document.querySelector('.dge-block-type-flyout')).toBeNull();
             page[0].click();
             expect(titles(mock.menus.at(-1)!)).toEqual(titles(root));
         }
@@ -328,7 +328,7 @@ describe('block menu translations', () => {
             expect(titles(mock.menus.at(-1)!).slice(0, 2)).toEqual([i.blockMenuCustom, i.blockMenuCallout]);
         } else {
             root[0].dispatchEvent(new MouseEvent('pointerenter'));
-            expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.d-block-type-flyout-item')))).toEqual([
+            expect(titles(Array.from(document.querySelectorAll<HTMLElement>('.dge-block-type-flyout-item')))).toEqual([
                 'My style',
             ]);
         }
@@ -371,7 +371,7 @@ describe('block menu translations', () => {
         const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
         const plugin = { settings: migrateSettings(null), saveSettings: vi.fn().mockRejectedValue(failure) };
         const tab = new DragNDropSettingTab({} as App, plugin as unknown as DragNDropPlugin);
-        const page = tab.getSettingDefinitions()[2] as SettingDefinitionPage;
+        const page = tab.getSettingDefinitions()[3] as SettingDefinitionPage;
         const list = page.items![0] as SettingDefinitionList;
         list.onReorder!(0, 1);
         await vi.waitFor(() => expect(report).toHaveBeenCalledWith('Dragger: failed to save settings', failure));
@@ -382,7 +382,7 @@ describe('block menu translations', () => {
         mock.language = 'zh-cn';
         const plugin = { settings: migrateSettings(null), saveSettings: vi.fn(async () => undefined) };
         const tab = new DragNDropSettingTab({} as App, plugin as unknown as DragNDropPlugin);
-        const page = tab.getSettingDefinitions()[2] as SettingDefinitionPage;
+        const page = tab.getSettingDefinitions()[3] as SettingDefinitionPage;
         const list = page.items![0] as SettingDefinitionList;
         const listEl = document.body.appendChild(document.createElement('div'));
         const rows = list.items!.map((definition) => {
@@ -434,7 +434,7 @@ describe('block menu translations', () => {
         const entries = getBlockMenuEntries(plugin.settings);
         const group = entries.find((entry) => entry.id === groupId)!;
         if (!('options' in group)) throw new Error('Group is missing');
-        const page = tab.getSettingDefinitions()[2] as SettingDefinitionPage;
+        const page = tab.getSettingDefinitions()[3] as SettingDefinitionPage;
         const rootList = page.items![0] as SettingDefinitionList;
         const childPage = rootList.items!.find((item) => item.name === group.label) as SettingDefinitionPage;
         const childList = childPage.items![0] as SettingDefinitionList;
@@ -454,7 +454,7 @@ describe('block menu translations', () => {
             rows[1].click();
         } else {
             trigger.dispatchEvent(new MouseEvent('pointerenter'));
-            const rows = Array.from(document.querySelectorAll<HTMLElement>('.d-block-type-flyout-item'));
+            const rows = Array.from(document.querySelectorAll<HTMLElement>('.dge-block-type-flyout-item'));
             expect(titles(rows)).toEqual(expected.map((option) => option.label));
             rows[0].dispatchEvent(new MouseEvent('pointerdown'));
         }
@@ -473,7 +473,7 @@ describe('block menu translations', () => {
         };
         const tab = new DragNDropSettingTab({} as App, plugin as unknown as DragNDropPlugin);
         const list = () => {
-            const page = tab.getSettingDefinitions()[2] as SettingDefinitionPage;
+            const page = tab.getSettingDefinitions()[3] as SettingDefinitionPage;
             const root = page.items![0] as SettingDefinitionList;
             const custom = root.items![9] as SettingDefinitionPage;
             return custom.items![0] as SettingDefinitionList;
@@ -495,7 +495,7 @@ describe('block menu translations', () => {
         mock.language = 'zh-cn';
         const plugin = { settings: migrateSettings(null), saveSettings: vi.fn(async () => undefined) };
         const tab = new DragNDropSettingTab({} as App, plugin as unknown as DragNDropPlugin);
-        const page = tab.getSettingDefinitions()[2] as SettingDefinitionPage;
+        const page = tab.getSettingDefinitions()[3] as SettingDefinitionPage;
         const root = page.items![0] as SettingDefinitionList;
         const childPage = root.items![9] as SettingDefinitionPage;
         const childList = childPage.items![0] as SettingDefinitionList;

@@ -37,9 +37,9 @@ function closableDocument() {
 
 function bodyState(doc: Document) {
     return {
-        classes: [...doc.body.classList].filter((name) => name.startsWith('d-')),
-        icon: doc.body.getAttribute('data-d-handle-icon'),
-        size: doc.body.style.getPropertyValue('--d-handle-size'),
+        classes: [...doc.body.classList].filter((name) => name.startsWith('dge-')),
+        icon: doc.body.getAttribute('data-dge-handle-icon'),
+        size: doc.body.style.getPropertyValue('--dge-handle-size'),
     };
 }
 
@@ -53,7 +53,7 @@ describe('SettingsPresenter', () => {
         presenter.presentIn(frame);
 
         for (const doc of [document, frame]) {
-            expect(bodyState(doc)).toEqual({ classes: ['d-handles-always'], icon: 'square', size: '20px' });
+            expect(bodyState(doc)).toEqual({ classes: ['dge-handles-always'], icon: 'square', size: '20px' });
         }
         presenter.clear();
     });
@@ -68,7 +68,7 @@ describe('SettingsPresenter', () => {
         presenter.update(present({ handleVisibility: 'hidden', handleIcon: 'grip-lines', handleSize: 30 }));
 
         for (const doc of [document, frame]) {
-            expect(bodyState(doc)).toEqual({ classes: ['d-handles-hidden'], icon: 'grip-lines', size: '30px' });
+            expect(bodyState(doc)).toEqual({ classes: ['dge-handles-hidden'], icon: 'grip-lines', size: '30px' });
         }
         presenter.clear();
     });
@@ -108,7 +108,7 @@ describe('SettingsPresenter', () => {
         presenter.clear();
 
         // clear() strips every document the presenter still holds.
-        expect(bodyState(card.doc).classes).toEqual(['d-handles-always']);
+        expect(bodyState(card.doc).classes).toEqual(['dge-handles-always']);
     });
 
     it('removes every class, attribute, and CSS variable it set when cleared', () => {
@@ -123,7 +123,7 @@ describe('SettingsPresenter', () => {
         presenter.clear();
 
         for (const doc of [document, frame]) {
-            expect([...doc.body.classList].filter((name) => name.startsWith('d-'))).toEqual([]);
+            expect([...doc.body.classList].filter((name) => name.startsWith('dge-'))).toEqual([]);
             expect([...doc.body.attributes].map((a) => a.name).filter((name) => name.startsWith('data-d-'))).toEqual(
                 [],
             );
@@ -143,24 +143,70 @@ describe('settingsPresentation', () => {
     };
 
     it('toggles the simple handle class when the capsule handle is disabled', () => {
-        expect(present({}).classes['d-simple-handles']).toBe(false);
-        expect(present({ enableHandleCapsule: false }).classes['d-simple-handles']).toBe(true);
+        expect(present({}).classes['dge-simple-handles']).toBe(false);
+        expect(present({ enableHandleCapsule: false }).classes['dge-simple-handles']).toBe(true);
     });
 
     it('leaves the drop indicator colour unset in theme mode', () => {
-        expect(presented({ indicatorColorMode: 'theme' }, '--d-drop-indicator-color')).toBe('');
-        expect(presented({ indicatorColorMode: 'custom', indicatorColor: '#123456' }, '--d-drop-indicator-color')).toBe(
-            '#123456',
-        );
+        expect(presented({ indicatorColorMode: 'theme' }, '--dge-drop-indicator-color')).toBe('');
+        expect(
+            presented({ indicatorColorMode: 'custom', indicatorColor: '#123456' }, '--dge-drop-indicator-color'),
+        ).toBe('#123456');
     });
 
     it('mirrors the handle offset for a right-side gutter', () => {
-        expect(presented({ handleHorizontalOffsetPx: -8 }, '--d-handle-horizontal-offset-px')).toBe('-8px');
+        expect(presented({ handleHorizontalOffsetPx: -8 }, '--dge-handle-horizontal-offset-px')).toBe('-8px');
         expect(
             presented(
                 { handleHorizontalOffsetPx: -8, handleGutterPosition: 'right' },
-                '--d-handle-horizontal-offset-px',
+                '--dge-handle-horizontal-offset-px',
             ),
         ).toBe('8px');
+    });
+});
+
+describe('Dragger Enhanced settings', () => {
+    const hidden = (settings: Partial<DragNDropSettings>) =>
+        Object.entries(present(settings).classes)
+            .filter(([name, on]) => on && name.startsWith('dge-hide-'))
+            .map(([name]) => name.slice('dge-hide-'.length));
+
+    it('hides nothing by default', () => {
+        expect(hidden({})).toEqual([]);
+        expect(DEFAULT_SETTINGS).toMatchObject({
+            displayLanguage: 'ja',
+            handleVisibility: 'always',
+            autoAdjustHandlePosition: true,
+            handleHorizontalOffsetPx: 0,
+            handleOpacity: 40,
+            handleHoverOpacity: 100,
+            handleColorMode: 'theme',
+            showBlockTypeIcon: true,
+            listOnlyMode: false,
+        });
+    });
+
+    it('hides the block kinds that are turned off', () => {
+        expect(hidden({ showHandleTable: false, showHandleTask: false })).toEqual(['task', 'table']);
+    });
+
+    it('shows every list kind and nothing else in list-only mode, whatever the toggles say', () => {
+        expect(hidden({ listOnlyMode: true, showHandleBullet: false })).toEqual([
+            'paragraph',
+            'heading',
+            'quote',
+            'code',
+            'table',
+            'callout',
+            'other',
+        ]);
+    });
+
+    it('presents opacities as fractions and hides the type icon alone', () => {
+        const { cssProps, classes } = present({ handleOpacity: 25, handleHoverOpacity: 90, showBlockTypeIcon: false });
+        expect(cssProps['--dge-handle-opacity']).toBe('0.25');
+        expect(cssProps['--dge-handle-hover-opacity']).toBe('0.9');
+        expect(classes['dge-hide-type-icon']).toBe(true);
+        expect(classes['dge-simple-handles']).toBe(false);
     });
 });

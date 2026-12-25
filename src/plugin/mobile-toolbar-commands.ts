@@ -2,7 +2,9 @@ import { type App, type MarkdownView, Platform, type Command } from 'obsidian';
 import { getCodeMirrorView } from '../platform/obsidian/views';
 import type { BlockMenuSettings } from './block-menu-items';
 import { openBlockTypeMenu } from './block-type-menu';
+import { t } from './i18n';
 
+/** Registering again replaces the commands, which renews their names after a language change. */
 export function registerMobileToolbarCommands(plugin: {
     app: App;
     settings: BlockMenuSettings;
@@ -11,7 +13,7 @@ export function registerMobileToolbarCommands(plugin: {
 }): void {
     plugin.addCommand({
         id: 'open-current-block-type-menu',
-        name: 'Change current block type',
+        name: t().commandChangeBlockType,
         icon: 'replace',
         mobileOnly: true,
         checkCallback: (checking) => {
@@ -29,7 +31,7 @@ export function registerMobileToolbarCommands(plugin: {
 
     plugin.addCommand({
         id: 'toggle-mobile-drag-mode',
-        name: 'Toggle mobile drag mode',
+        name: t().commandToggleMobileDragMode,
         icon: 'hand',
         mobileOnly: true,
         checkCallback: (checking) => {

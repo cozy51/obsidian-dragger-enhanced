@@ -71,10 +71,10 @@ describe('platform/codemirror editor moved into an iframe', () => {
         );
         cleanup.push(() => presenter.clear());
         const { view, win, pointer } = await editorMovedIntoFrame('- item one\n- item two');
-        expect(win.document.body.getAttribute('data-d-handle-icon')).toBeNull();
+        expect(win.document.body.getAttribute('data-dge-handle-icon')).toBeNull();
 
         view.contentDOM.dispatchEvent(pointer('pointerover', 0, 0));
 
-        expect(win.document.body.getAttribute('data-d-handle-icon')).toBe('square');
+        expect(win.document.body.getAttribute('data-dge-handle-icon')).toBe('square');
     });
 });

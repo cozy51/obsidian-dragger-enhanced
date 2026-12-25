@@ -94,9 +94,9 @@ describe('live editor settings', () => {
         plugin.settings.handleColorMode = 'custom';
         plugin.settings.handleColor = '#123456';
         await plugin.saveSettings();
-        expect(document.body.style.getPropertyValue('--d-handle-size')).toBe('29px');
-        expect(document.body.style.getPropertyValue('--d-handle-color')).toBe('#123456');
-        expect(document.body.getAttribute('data-d-handle-icon')).toBe('square');
+        expect(document.body.style.getPropertyValue('--dge-handle-size')).toBe('29px');
+        expect(document.body.style.getPropertyValue('--dge-handle-color')).toBe('#123456');
+        expect(document.body.getAttribute('data-dge-handle-icon')).toBe('square');
         expect(updateOptions).not.toHaveBeenCalled();
     });
 
@@ -107,14 +107,14 @@ describe('live editor settings', () => {
             await mountedPlugin();
             const remove = vi.spyOn(document, 'removeEventListener');
             plugin.toggleMobileDragMode();
-            expect(document.body.classList.contains('d-mobile-drag-mode-enabled')).toBe(true);
+            expect(document.body.classList.contains('dge-mobile-drag-mode-enabled')).toBe(true);
 
             plugin.settings.enableMobileTextLongPressDrag = false;
             await plugin.saveSettings();
 
             expect(remove).toHaveBeenCalledWith('selectstart', expect.any(Function), true);
             expect(remove).toHaveBeenCalledWith('selectionchange', expect.any(Function), true);
-            expect(document.body.classList.contains('d-mobile-drag-mode-enabled')).toBe(false);
+            expect(document.body.classList.contains('dge-mobile-drag-mode-enabled')).toBe(false);
         } finally {
             platform.isMobile = false;
         }

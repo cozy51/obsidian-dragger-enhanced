@@ -7,13 +7,15 @@ import { SettingsPresenter, settingsPresentation } from './settings-presentation
 import type { DragNDropSettings } from './settings-types';
 import { migrateSettings } from './settings-migrations';
 import { registerMobileToolbarCommands } from './mobile-toolbar-commands';
-import { openBlockTypeMenu } from './block-type-menu';
-import { t } from './i18n';
+import { closeBlockTypeMenu, openBlockTypeMenu } from './block-type-menu';
+import { setDisplayLanguage, t } from './i18n';
 
 export default class DragNDropPlugin extends Plugin {
     settings: DragNDropSettings;
     // The editor extension hands it each document that hosts an editor.
     readonly settingsPresenter = new SettingsPresenter();
+    // Each live editor's handle geometry registers itself here.
+    readonly handleGeometryRefreshers = new Set<() => void>();
     private readonly editorExtensions: Extension[] = [];
     private appliedGutterPosition?: DragNDropSettings['handleGutterPosition'];
     private mobileDragModeActionByView = new WeakMap<MarkdownView, HTMLElement>();
@@ -34,7 +36,6 @@ export default class DragNDropPlugin extends Plugin {
     async onload() {
         await this.loadSettings();
 
-        // 注册编辑器扩�?
         this.editorExtensions[0] = dragHandleExtension(this);
         this.registerEditorExtension(this.editorExtensions);
         this.appliedGutterPosition = this.settings.handleGutterPosition;
@@ -42,13 +43,15 @@ export default class DragNDropPlugin extends Plugin {
         this.app.workspace.onLayoutReady(() => this.registerMobileDragModeActions());
         this.registerEvent(this.app.workspace.on('layout-change', () => this.registerMobileDragModeActions()));
         this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.registerMobileDragModeActions()));
+        // Theme or CSS snippet changed.
+        this.registerEvent(this.app.workspace.on('css-change', () => this.refreshHandleGeometry()));
         this.registerEvent(this.app.workspace.on('file-open', () => this.registerMobileDragModeActions()));
-        // 添加设置面板
         this.addSettingTab(new DragNDropSettingTab(this.app, this));
     }
 
     onunload() {
         this.setMobileDragModeEnabled(false);
+        closeBlockTypeMenu();
         this.settingsPresenter.clear();
         for (const actionEl of this.mobileDragModeActionEls) {
             actionEl.remove();
@@ -58,8 +61,18 @@ export default class DragNDropPlugin extends Plugin {
 
     async loadSettings() {
         this.settings = migrateSettings(await this.loadData());
+        setDisplayLanguage(this.settings.displayLanguage);
         await this.saveData(this.settings);
         this.applySettings();
+    }
+
+    /** Texts already on screen or registered with Obsidian are renewed in the new language. */
+    async changeDisplayLanguage(language: DragNDropSettings['displayLanguage']): Promise<void> {
+        this.settings.displayLanguage = language;
+        setDisplayLanguage(language);
+        registerMobileToolbarCommands(this);
+        this.syncMobileDragModeActionIcons();
+        await this.saveSettings();
     }
 
     async saveSettings() {
@@ -86,7 +99,12 @@ export default class DragNDropPlugin extends Plugin {
             this.app.workspace.updateOptions();
             this.appliedGutterPosition = this.settings.handleGutterPosition;
         }
+        this.refreshHandleGeometry();
         this.syncMobileDragModeActionVisibility();
+    }
+
+    private refreshHandleGeometry(): void {
+        for (const refresh of this.handleGeometryRefreshers) refresh();
     }
 
     // Called when a drop commits. Drives mobile-mode auto-disable.
@@ -243,7 +261,7 @@ export default class DragNDropPlugin extends Plugin {
     }
 
     private getMobileDragModeActionTitle(): string {
-        return this.mobileDragModeEnabled ? 'Drag mode enabled' : 'Drag mode disabled';
+        return this.mobileDragModeEnabled ? t().mobileDragModeOn : t().mobileDragModeOff;
     }
 
     private isMobileDragModeToggleEnabled(): boolean {

@@ -1,6 +1,6 @@
 import { editorInfoField, setIcon, type App } from 'obsidian';
 import { EditorState, StateField, type Extension } from '@codemirror/state';
-import { Decoration, Direction, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
+import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import {
     HANDLE_CLASS,
     mdDragger,
@@ -28,22 +28,24 @@ import {
 import { dragSelectionDoc, dropSeamState, selectionFromOutputs, type PipelineResult } from 'md-dragger/runtime';
 import { autoScroll } from 'md-dragger/runtime/modules';
 import {
-    CARD_EDITOR_ATTR,
     DRAGGING_BODY_CLASS,
     DRAGGING_COPY_BODY_CLASS,
+    HANDLE_KIND_ATTR,
     MOBILE_GESTURE_LOCK_CLASS,
     ROOT_EDITOR_CLASS,
 } from '../../shared/dom-selectors';
 import { blockIcon } from '../../shared/block-icons';
+import { handleBlockKind } from '../../shared/block-kinds';
 
 import { ExternalNoteTargets } from '../obsidian/external-note-targets';
 import { applyFoldPreservingCommit } from '../obsidian/fold-preserving-commit';
 import { getCodeMirrorView, getCodeMirrorViewForFile, getMarkdownViewAtElement } from '../obsidian/views';
 import { internalLinkpathAtOffset } from '../obsidian/note-drop-target';
+import { firstTextLine, handleGeometry, type HandleGeometryHost } from './handle-geometry';
 import { nativeBlockSelection } from './native-block-selection';
 
 /** Minimal plugin surface used by the editor extension. */
-export type ObsidianDraggerHost = {
+export type ObsidianDraggerHost = HandleGeometryHost & {
     app: App;
     settings: {
         enableMultiLineSelection: boolean;
@@ -51,9 +53,7 @@ export type ObsidianDraggerHost = {
         mobileDragLongPressMs: number;
         autoScrollEdgeZonePx: number;
         autoScrollMaxSpeedPx: number;
-        handleGutterPosition: 'left' | 'right';
     };
-    isMobilePlatform(): boolean;
     isMobileDragModeEnabled(): boolean;
     notifyDragDrop(): void;
     notifyPartialDrop(): void;
@@ -112,7 +112,7 @@ export function dragHandleExtension(plugin: ObsidianDraggerHost): Extension {
             listIndentUnit: LIST_INDENT_UNIT,
         },
         listIndentWidthPx: (view) => listIndentStepPx(view),
-        contentLeft: (view) => view.dom.querySelector<HTMLElement>('.cm-line')!.getBoundingClientRect().left,
+        contentLeft: (view) => (firstTextLine(view) ?? view.contentDOM).getBoundingClientRect().left,
         handle: {
             render: (doc, block) => createObsidianHandle(doc, block),
             side: plugin.settings.handleGutterPosition === 'right' ? 'after' : 'before',
@@ -183,7 +183,7 @@ export function dragHandleExtension(plugin: ObsidianDraggerHost): Extension {
     return [
         EditorView.editorAttributes.of({ class: ROOT_EDITOR_CLASS }),
         presentSettingsInEditorDocument(plugin),
-        syncHandleGeometry(),
+        handleGeometry(plugin, isDraggerView),
         ...mdDragger(options),
         dropIndicatorPaint(options),
         selectionPaint(),
@@ -195,8 +195,8 @@ export function dragHandleExtension(plugin: ObsidianDraggerHost): Extension {
 
 // Obsidian may move an editor into another document after building it (a
 // canvas card's editor goes into the card's iframe), and no CodeMirror or
-// Obsidian event reliably says so. The two plugins below re-check the editor's
-// document on every update and before any pointer interaction can show a
+// Obsidian event reliably says so. The plugin below and the handle geometry
+// re-check the editor's document before any pointer interaction can show a
 // handle.
 
 // The settings are presented in the document hosting the editor.
@@ -218,82 +218,6 @@ function presentSettingsInEditorDocument(host: ObsidianDraggerHost): Extension {
             destroy() {
                 this.view.dom.removeEventListener('pointerover', this.present, true);
                 this.view.dom.removeEventListener('pointerdown', this.present, true);
-            }
-        },
-    );
-}
-
-// Measure the host geometry that CSS cannot know: the distance from the
-// handle gutter to the text edge, fold indicator spacing, and card clipping.
-function syncHandleGeometry(): Extension {
-    return ViewPlugin.fromClass(
-        class {
-            private readonly measure = () =>
-                this.view.requestMeasure({
-                    key: this,
-                    read: (view) => {
-                        const line = view.dom.querySelector<HTMLElement>('.cm-line')!.getBoundingClientRect();
-                        const gutter = view.dom.querySelector<HTMLElement>('.md-dragger-gutter');
-                        const rail = gutter?.getBoundingClientRect();
-                        const rtl = view.textDirection === Direction.RTL;
-                        const textOffset = rail
-                            ? rtl
-                                ? Math.min(0, line.right - rail.right)
-                                : Math.max(0, line.left - rail.left)
-                            : 0;
-
-                        const collapseIndicator = view.dom.querySelector<HTMLElement>(
-                            '.cm-fold-indicator .collapse-indicator',
-                        );
-                        const collapseIndicatorOffset = collapseIndicator
-                            ? collapseIndicator.getBoundingClientRect().width
-                            : 0;
-
-                        const handleWidth = gutter
-                            ?.querySelector<HTMLElement>('.md-dragger-handle')
-                            ?.getBoundingClientRect().width;
-
-                        const cardGutterLeft =
-                            gutter && view.dom.ownerDocument.defaultView?.frameElement != null
-                                ? gutter.getBoundingClientRect().left - view.scrollDOM.getBoundingClientRect().left
-                                : null;
-                        return {
-                            textOffset,
-                            handleWidth,
-                            collapseIndicatorOffset,
-                            cardGutterLeft,
-                        };
-                    },
-                    write: ({ textOffset, handleWidth, collapseIndicatorOffset, cardGutterLeft }, view) => {
-                        if (handleWidth && handleWidth > 0) {
-                            view.dom.style.setProperty('--d-handle-width', `${handleWidth}px`);
-                        } else {
-                            view.dom.style.removeProperty('--d-handle-width');
-                        }
-                        view.dom.style.setProperty('--d-handle-text-offset', `${textOffset}px`);
-                        view.dom.style.setProperty('--d-collapse-indicator-offset', `${collapseIndicatorOffset}px`);
-                        if (cardGutterLeft === null) {
-                            view.dom.removeAttribute(CARD_EDITOR_ATTR);
-                            view.dom.style.removeProperty('--d-gutter-left');
-                        } else {
-                            view.dom.setAttribute(CARD_EDITOR_ATTR, '');
-                            view.dom.style.setProperty('--d-gutter-left', `${cardGutterLeft}px`);
-                        }
-                    },
-                });
-
-            constructor(private readonly view: EditorView) {
-                this.measure();
-                view.dom.ownerDocument.defaultView?.requestAnimationFrame(() => this.measure());
-                view.dom.addEventListener('pointerover', this.measure, true);
-            }
-
-            update() {
-                this.measure();
-            }
-
-            destroy() {
-                this.view.dom.removeEventListener('pointerover', this.measure, true);
             }
         },
     );
@@ -337,15 +261,16 @@ function listIndentStepPx(view: EditorView): number {
 function createObsidianHandle(doc: Document, block: GutterBlock): HTMLElement {
     const handle = doc.win.createDiv();
     handle.className = HANDLE_CLASS;
+    handle.setAttribute(HANDLE_KIND_ATTR, handleBlockKind(block));
     const capsule = doc.win.createDiv();
-    capsule.className = 'd-handle-capsule';
+    capsule.className = 'dge-handle-capsule';
     const badge = doc.win.createSpan();
-    badge.className = 'd-handle-badge';
+    badge.className = 'dge-handle-badge';
     badge.setAttribute('aria-hidden', 'true');
     setIcon(badge, blockIcon(block));
     capsule.appendChild(badge);
     const core = doc.win.createSpan();
-    core.className = 'd-handle-core';
+    core.className = 'dge-handle-core';
     core.setAttribute('aria-hidden', 'true');
     capsule.appendChild(core);
     handle.appendChild(capsule);
@@ -442,13 +367,13 @@ function dropIndicatorPaint(options: CodeMirrorGeometryOptions): Extension {
                         this.removeSeamVars();
                         return;
                     }
-                    this.view.dom.style.setProperty('--d-seam-left', `${offset.left}px`);
-                    this.view.dom.style.setProperty('--d-seam-width', `${offset.width}px`);
+                    this.view.dom.style.setProperty('--dge-seam-left', `${offset.left}px`);
+                    this.view.dom.style.setProperty('--dge-seam-width', `${offset.width}px`);
                 }
 
                 private removeSeamVars() {
-                    this.view.dom.style.removeProperty('--d-seam-left');
-                    this.view.dom.style.removeProperty('--d-seam-width');
+                    this.view.dom.style.removeProperty('--dge-seam-left');
+                    this.view.dom.style.removeProperty('--dge-seam-width');
                 }
             },
         ),
@@ -488,7 +413,8 @@ function selectionPaint(): Extension {
                 private readonly indentStepMeasure = {
                     key: this,
                     read: (view: EditorView) => `${listIndentStepPx(view)}px`,
-                    write: (step: string, view: EditorView) => view.dom.style.setProperty('--d-list-indent-step', step),
+                    write: (step: string, view: EditorView) =>
+                        view.dom.style.setProperty('--dge-list-indent-step', step),
                 };
 
                 constructor(private readonly view: EditorView) {}
@@ -523,6 +449,7 @@ function selectionPaint(): Extension {
                 destroy() {
                     this.selectedRanges = [];
                     this.syncSelectedHandles();
+                    this.view.dom.style.removeProperty('--dge-list-indent-step');
                 }
 
                 private syncSelectedHandles() {
@@ -631,8 +558,20 @@ function gestureShell(plugin: ObsidianDraggerHost): Extension {
             };
             private readonly onContextMenu = (e: Event) => {
                 if (!isDraggerView(this.view)) return;
-                if (!plugin.isMobilePlatform() || !plugin.isMobileDragModeEnabled()) return;
+                if (plugin.isMobilePlatform()) {
+                    if (plugin.isMobileDragModeEnabled()) e.preventDefault();
+                    return;
+                }
+                const handle = elementTarget(e)?.closest(`.${HANDLE_CLASS}[data-block-start]`);
+                if (!handle) return;
+                // Obsidian's editor menu acts on the cursor, not on the handle's block.
                 e.preventDefault();
+                e.stopPropagation();
+                // A long touch press also reports a context menu, but it arms multi-selection here.
+                if ((e as PointerEvent).pointerType === 'touch') return;
+                // Ctrl+click on macOS is a left press as well: do not open the menu again on release.
+                this.lastPress = null;
+                plugin.openBlockMenu(this.view, e as MouseEvent, Number(handle.getAttribute('data-block-start')));
             };
 
             constructor(private readonly view: EditorView) {
