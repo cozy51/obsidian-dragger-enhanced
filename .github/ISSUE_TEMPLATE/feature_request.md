@@ -1,20 +1,14 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
-title: "[FEAT]"
+name: 機能の要望
+about: 新しい機能や改善を提案する
+title: "[FEAT] "
 labels: enhancement
 assignees: ''
 
 ---
 
-**功能描述**
-清晰简洁地描述你想要的功能。
+**ほしい機能**
 
-**使用场景**
-描述这个功能在什么情况下有用,解决什么问题。
+**使う場面**
 
-**建议的实现方式** (可选)
-如果你有想法,可以描述一下。
-
-**替代方案** (可选)
-你考虑过的其他解决方案。
+**ほかに考えた方法**（あれば）
