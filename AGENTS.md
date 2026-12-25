@@ -65,6 +65,7 @@ Notes:
 - User-facing changes get a `CHANGELOG.md` entry; the release workflow publishes that section as the release notes.
 - Release builds use only the npm version pinned in `pnpm-lock.yaml`. Before tagging a plugin release, run `pnpm update md-dragger` against the required published engine version and commit the dependency/lockfile changes. The release workflow installs with `--frozen-lockfile` and validates that published dependency before producing artifacts.
 - Plugin build copies artifacts the vault/plugin loader uses; skipping it leaves Obsidian on a stale build.
+- The built `main.js` is committed at the repository root so users can download it. After a runtime change, copy `dist/main.js` there and commit it with the change.
 - If only docs/AGENTS were edited and no runtime code changed, build is optional.
 - If a relevant build cannot run, state that explicitly in the completion summary.
 
