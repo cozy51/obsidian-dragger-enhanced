@@ -29,7 +29,7 @@ Obsidian 1.13.0以降が必要です。
 
 ### 手動
 
-1. [リリースページ](https://github.com/cozy51/obsidian-dragger-enhanced/releases)から `main.js`、`manifest.json`、`styles.css` をダウンロードします。
+1. [リリースページ](https://github.com/cozy51/obsidian-dragger-enhanced/releases)から `main.js`、`manifest.json`、`styles.css` をダウンロードします。リリースがまだない場合は、リポジトリの直下にある同じ名前の3ファイルを使えます。
 2. 保管庫の次のフォルダに3つのファイルを入れます（フォルダがなければ作成します）。
 
    ```text

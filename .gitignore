@@ -9,6 +9,9 @@ dist/
 # But keep config files
 !esbuild.config.mjs
 
+# The built plugin is committed so it can be downloaded without a release
+!/main.js
+
 # Obsidian test vault
 .obsidian/
 
