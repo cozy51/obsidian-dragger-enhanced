@@ -2,16 +2,44 @@ name: Release Obsidian Plugin
 
 on:
   push:
-    tags:
-      - 'v[0-9]*'
-      - '[0-9]*'
+    branches:
+      - main
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # A push to main is a release only when manifest.json names a version that has no release yet.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.version.outputs.released }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Look up the manifest version among the releases
+        id: version
+        run: |
+          VERSION="$(jq -er .version manifest.json)"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' > "$RUNNER_TEMP/tags.txt"
+          if grep -Fxq -- "$VERSION" "$RUNNER_TEMP/tags.txt"; then RELEASED=true; else RELEASED=false; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "released=$RELEASED" >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION, already released: $RELEASED"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   release:
+    needs: check
+    if: needs.check.outputs.released == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -39,7 +67,7 @@ jobs:
         run: pnpm install --frozen-lockfile --registry=https://registry.npmjs.org
 
       - name: Verify version sync
-        run: pnpm run check:versions "$GITHUB_REF_NAME"
+        run: pnpm run check:versions
 
       - name: Type check
         run: pnpm run typecheck
@@ -68,18 +96,19 @@ jobs:
             dist/styles.css
 
       # The three files are attached to the release itself; nothing is kept in Actions artifacts.
+      # BRAT and Obsidian need the tag, the release name and the manifest version to be identical (no `v` prefix).
       - name: Create GitHub Release
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
           awk -v heading="## [$VERSION]" 'index($0, "## [") == 1 { on = index($0, heading) == 1; next } on' \
             CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "CHANGELOG.md has no entry for $VERSION" >&2; exit 1; }
-          gh release create "$GITHUB_REF_NAME" \
+          gh release create "$VERSION" \
             dist/main.js \
             dist/manifest.json \
             dist/styles.css \
-            --verify-tag \
-            --title "Dragger Enhanced $VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"
         env:
+          VERSION: ${{ needs.check.outputs.version }}
           GH_TOKEN: ${{ github.token }}

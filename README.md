@@ -40,7 +40,13 @@ Obsidian 1.13.0以降が必要です。
 
 ### BRAT
 
-[BRAT](https://github.com/TfTHacker/obsidian42-brat)に `cozy51/obsidian-dragger-enhanced` を登録しても導入できます（この方法での導入は未検証です）。
+[BRAT](https://github.com/TfTHacker/obsidian42-brat)を使うと、導入後の更新も受け取れます（リリースの公開後に使えます）。
+
+1. BRATの設定で「Add beta plugin」を選び、`cozy51/obsidian-dragger-enhanced` を入力します。
+2. バージョンは「Latest version」を選びます。特定のバージョンを選ぶと固定され、更新されません。
+3. 更新するときは、コマンドパレットからBRATの「Plugins: Check for updates to all beta plugins and UPDATE」を実行します。BRATの設定で、起動時の自動更新もできます。
+
+手動で導入済みの場合も、同じ手順でBRATに登録すれば更新を受け取れます。
 
 ## 操作方法
 
@@ -158,10 +164,10 @@ pnpm test
 ### リリース手順
 
 1. `package.json`、`manifest.json`、`versions.json` のバージョンをそろえ、`CHANGELOG.md` に項目を追加します。
-2. `main` にマージした後、`v1.0.0` の形式でタグを付けてpushします。
-3. GitHub Actionsがバージョンの一致、テスト、ビルドを確認し、3つのファイルを添付したリリースを作成します。
+2. `main` にマージします。タグを付ける必要はありません。
+3. `manifest.json` のバージョンがまだリリースされていなければ、GitHub Actionsがバージョンの一致、テスト、ビルドを確認し、3つのファイルを添付したリリースを作成します。
 
-Obsidian公式のコミュニティプラグインに登録する場合は、`v` のない `1.0.0` 形式のタグが必要です。どちらの形式でもリリースできます。
+タグとリリース名は、`manifest.json` と同じ `1.0.0` 形式（`v` なし）になります。BRATはこのリリースを見て更新を判定するため、バージョンを上げずにマージした変更は利用者に届きません。
 
 ## ライセンス
 
